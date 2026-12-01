@@ -343,6 +343,7 @@ export default async function RootLayout({
     ])
   );
 
+  
   const knowsAbout = Array.from(
     new Set([
       ...pubServices.map((s) => s.title).filter(Boolean),

@@ -41,62 +41,68 @@ export function Parallax({
     const content = contentRef.current;
     if (!trigger || !content) return;
 
-    const mm = gsap.matchMedia();
+    let mm: gsap.MatchMedia | null = null;
+    const rafId = requestAnimationFrame(() => {
+      mm = gsap.matchMedia();
 
-    mm.add(
-      {
-        desktop: "(min-width: 768px)",
-        mobile: "(max-width: 767px)",
-        reduceMotion: "(prefers-reduced-motion: reduce)",
-      },
-      (context) => {
-        const { mobile, reduceMotion } = context.conditions as {
-          desktop: boolean;
-          mobile: boolean;
-          reduceMotion: boolean;
-        };
+      mm.add(
+        {
+          desktop: "(min-width: 768px)",
+          mobile: "(max-width: 767px)",
+          reduceMotion: "(prefers-reduced-motion: reduce)",
+        },
+        (context) => {
+          const { mobile, reduceMotion } = context.conditions as {
+            desktop: boolean;
+            mobile: boolean;
+            reduceMotion: boolean;
+          };
 
-        if (reduceMotion) {
-          gsap.set(content, { y: 0 });
-          return;
-        }
-
-        // Desktop ~32-54px range for speed 0.06-0.1, Mobile ~15-26px range for crisp depth without overflow
-        const baseDistance = typeof offset === "number" ? offset : speed * (mobile ? 260 : 540);
-        const startY =
-          align === "top"
-            ? 0
-            : align === "bottom"
-              ? -baseDistance
-              : -baseDistance * 0.5;
-        const endY =
-          align === "top"
-            ? baseDistance
-            : align === "bottom"
-              ? 0
-              : baseDistance * 0.5;
-
-        gsap.fromTo(
-          content,
-          {
-            y: startY,
-          },
-          {
-            y: endY,
-            ease: "none",
-            force3D: true,
-            scrollTrigger: {
-              trigger,
-              start: align === "top" ? "top top" : "top bottom",
-              end: align === "bottom" ? "bottom bottom" : "bottom top",
-              scrub: typeof scrub === "number" ? scrub : 0.65,
-            },
+          if (reduceMotion) {
+            gsap.set(content, { y: 0 });
+            return;
           }
-        );
-      }
-    );
 
-    return () => mm.revert();
+          // Desktop ~32-54px range for speed 0.06-0.1, Mobile ~15-26px range for crisp depth without overflow
+          const baseDistance = typeof offset === "number" ? offset : speed * (mobile ? 260 : 540);
+          const startY =
+            align === "top"
+              ? 0
+              : align === "bottom"
+                ? -baseDistance
+                : -baseDistance * 0.5;
+          const endY =
+            align === "top"
+              ? baseDistance
+              : align === "bottom"
+                ? 0
+                : baseDistance * 0.5;
+
+          gsap.fromTo(
+            content,
+            {
+              y: startY,
+            },
+            {
+              y: endY,
+              ease: "none",
+              force3D: true,
+              scrollTrigger: {
+                trigger,
+                start: align === "top" ? "top top" : "top bottom",
+                end: align === "bottom" ? "bottom bottom" : "bottom top",
+                scrub: typeof scrub === "number" ? scrub : 0.65,
+              },
+            }
+          );
+        }
+      );
+    });
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      mm?.revert();
+    };
   }, [align, speed, scrub, offset]);
 
   return (
@@ -120,7 +126,8 @@ export interface ScrollRevealProps {
 
 /**
  * ScrollReveal component:
- * Fades and slides elements upward as they enter the viewport.
+ * Zero-forced-reflow fade & slide reveal using IntersectionObserver + CSS transitions.
+ * Renders fully visible on SSR and above-the-fold, and gently reveals below-the-fold sections on scroll.
  */
 export function ScrollReveal({
   children,
@@ -129,62 +136,59 @@ export function ScrollReveal({
   y = 24,
   duration = 0.75,
   delay = 0,
-  stagger = 0,
 }: ScrollRevealProps) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || typeof window === "undefined" || typeof IntersectionObserver === "undefined") return;
 
-    const mm = gsap.matchMedia();
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
 
-    mm.add(
-      {
-        mobile: "(max-width: 767px)",
-        reduceMotion: "(prefers-reduced-motion: reduce)",
-      },
-      (context) => {
-        const { mobile, reduceMotion } = context.conditions as {
-          mobile: boolean;
-          reduceMotion: boolean;
-        };
+    const isMobile = window.innerWidth < 768;
+    const effectiveY = isMobile ? Math.min(y, 16) : y;
+    const effectiveDuration = isMobile ? Math.min(duration, 0.55) : duration;
+    let armed = false;
 
-        if (
-          reduceMotion ||
-          (window.scrollY < 40 && el.getBoundingClientRect().top <= window.innerHeight * 1.05)
-        ) {
-          gsap.set(el, { opacity: 1, y: 0 });
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+
+        if (!armed) {
+          // Element is already in or above the viewport on initial load — keep visible, zero reflow.
+          if (entry.isIntersecting || entry.boundingClientRect.top <= window.innerHeight * 0.95) {
+            observer.disconnect();
+            return;
+          }
+          // Element is below the fold — arm initial hidden state smoothly.
+          armed = true;
+          el.style.opacity = "0";
+          el.style.transform = `translate3d(0, ${effectiveY}px, 0)`;
           return;
         }
 
-        const effectiveY = mobile ? Math.min(y, 16) : y;
-
-        gsap.fromTo(
-          el,
-          {
-            opacity: 0,
-            y: effectiveY,
-          },
-          {
-            opacity: 1,
-            y: 0,
-            duration: mobile ? Math.min(duration, 0.6) : duration,
-            delay,
-            stagger,
-            ease: "power2.out",
-            scrollTrigger: {
-              trigger: el,
-              start: "top 90%",
-              once: true,
-            },
-          }
-        );
-      }
+        if (entry.isIntersecting) {
+          el.style.transition = `opacity ${effectiveDuration}s cubic-bezier(0.22, 1, 0.36, 1) ${delay}s, transform ${effectiveDuration}s cubic-bezier(0.22, 1, 0.36, 1) ${delay}s`;
+          el.style.opacity = "1";
+          el.style.transform = "translate3d(0, 0, 0)";
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "0px 0px -6% 0px", threshold: 0.01 }
     );
 
-    return () => mm.revert();
-  }, [y, duration, delay, stagger]);
+    observer.observe(el);
+
+    return () => {
+      observer.disconnect();
+      el.style.opacity = "";
+      el.style.transform = "";
+      el.style.transition = "";
+    };
+  }, [y, duration, delay]);
 
   return (
     <div ref={ref} className={className} style={style}>

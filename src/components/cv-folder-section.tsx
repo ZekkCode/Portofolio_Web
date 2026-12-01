@@ -113,10 +113,11 @@ export function StaticCvFolder({
                   </p>
                 </div>
                 <div className="relative mt-2.5 h-16 sm:h-20 w-full rounded-md overflow-hidden bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 flex items-center justify-center">
-                  {p.image ? (
-                    p.image.startsWith("/") && !p.image.startsWith("//") ? (
+                  {p.image ? (() => {
+                    const thumbSrc = p.image.replace(/^\/cv-page-([1-4])\.png$/, "/cv-thumb-$1.webp");
+                    return thumbSrc.startsWith("/") && !thumbSrc.startsWith("//") ? (
                       <Image
-                        src={p.image}
+                        src={thumbSrc}
                         alt={p.title}
                         width={240}
                         height={324}
@@ -127,7 +128,7 @@ export function StaticCvFolder({
                     ) : (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
-                        src={p.image}
+                        src={thumbSrc}
                         alt={p.title}
                         width={240}
                         height={324}
@@ -135,8 +136,8 @@ export function StaticCvFolder({
                         decoding="async"
                         className="size-full object-cover object-top opacity-85"
                       />
-                    )
-                  ) : (
+                    );
+                  })() : (
                     <div className="px-2 text-center">
                       <span className="block text-[9px] font-mono font-semibold text-slate-600 dark:text-slate-300 truncate max-w-[170px]">
                         {p.hasPdf ? p.downloadFilename : "PDF Belum Tersedia"}

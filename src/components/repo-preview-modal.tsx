@@ -269,7 +269,7 @@ export function RepoPreviewModal({ project, isOpen, onClose }: RepoPreviewModalP
 
               {outcome && (
                 <div className={problem || approach || architecture ? "border-t border-line/40 pt-2.5" : ""}>
-                  <strong className="block text-emerald-600 dark:text-emerald-400 font-semibold mb-0.5">
+                  <strong className="block text-emerald-700 dark:text-emerald-400 font-semibold mb-0.5">
                     {t("repoModal.outcome", "Hasil & Dampak:")}
                   </strong>
                   <p className="text-body leading-relaxed">{outcome}</p>
@@ -314,7 +314,7 @@ export function RepoPreviewModal({ project, isOpen, onClose }: RepoPreviewModalP
             className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold text-muted hover:text-brand hover:bg-brand/5 transition-all duration-150 disabled:opacity-40 disabled:pointer-events-none active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:hover:bg-brand/10"
           >
             {copied ? (
-              <span className="text-emerald-600 dark:text-emerald-400 font-semibold">{t("repoModal.copied", "Tautan disalin!")}</span>
+              <span className="text-emerald-700 dark:text-emerald-400 font-semibold">{t("repoModal.copied", "Tautan disalin!")}</span>
             ) : (
               <span>{t("repoModal.copyUrl", "Salin Tautan")}</span>
             )}

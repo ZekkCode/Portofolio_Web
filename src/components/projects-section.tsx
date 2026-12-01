@@ -227,6 +227,7 @@ export function ProjectTiltedCard({
                     <div className="flex items-center gap-3">
             <Link
               href={`/projects/${project.slug || project.id}`}
+              aria-label={isEn ? `Details for ${project.title}` : `Detail proyek ${project.title}`}
               className="inline-flex min-h-[44px] items-center gap-1 text-xs font-semibold text-muted hover:text-brand transition-colors"
             >
               <span>{isEn ? "Details" : "Detail"}</span>

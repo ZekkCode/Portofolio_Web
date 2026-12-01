@@ -281,8 +281,7 @@ function useNavScrollState(navHrefs: string[]) {
     window.addEventListener("touchmove", onManualUserScroll, { passive: true });
     document.fonts?.ready?.then(scheduleMeasureAndEvaluate).catch(() => {});
 
-    measureLayout();
-    evaluate();
+    scheduleMeasureAndEvaluate();
 
     return () => {
       if (rafId) cancelAnimationFrame(rafId);

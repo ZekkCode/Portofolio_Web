@@ -248,15 +248,17 @@ export function CertificatesSection() {
       </ScrollReveal>
 
       {/* Lightbox Preview Modal */}
-      <CertificatePreviewModal
-        cert={previewCert}
-        onClose={() => setPreviewCert(null)}
-        onPrev={handlePrevCert}
-        onNext={handleNextCert}
-        currentIndex={previewCert ? filtered.findIndex((c) => c.id === previewCert.id) : 0}
-        total={filtered.length}
-        isEn={isEn}
-      />
+      {previewCert && (
+        <CertificatePreviewModal
+          cert={previewCert}
+          onClose={() => setPreviewCert(null)}
+          onPrev={handlePrevCert}
+          onNext={handleNextCert}
+          currentIndex={filtered.findIndex((c) => c.id === previewCert.id)}
+          total={filtered.length}
+          isEn={isEn}
+        />
+      )}
     </section>
   );
 }

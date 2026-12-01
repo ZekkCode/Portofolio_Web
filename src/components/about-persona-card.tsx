@@ -49,10 +49,16 @@ export function AboutPersonaCard() {
   const { name, aboutPersona } = getPublishedProfile(config, locale);
   const [activeIndex, setActiveIndex] = useState<0 | 1>(0);
 
+  const toCardDisplaySrc = (src: string) => {
+    if (src === "/card-front-v2.webp") return "/card-front-lcp.webp";
+    if (src === "/card-back-v2.webp") return "/card-back-lcp.webp";
+    return src;
+  };
+
   const cards: [PersonaCardItem, PersonaCardItem] = [
     {
       id: "dev",
-      src: aboutPersona.frontImage,
+      src: toCardDisplaySrc(aboutPersona.frontImage),
       label: aboutPersona.frontLabel,
       caption: aboutPersona.frontCaption,
       alt: isEn
@@ -61,7 +67,7 @@ export function AboutPersonaCard() {
     },
     {
       id: "design",
-      src: aboutPersona.backImage || aboutPersona.frontImage,
+      src: toCardDisplaySrc(aboutPersona.backImage || aboutPersona.frontImage),
       label: aboutPersona.backLabel,
       caption: aboutPersona.backCaption,
       alt: isEn

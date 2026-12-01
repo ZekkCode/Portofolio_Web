@@ -25,8 +25,10 @@ interface StaticLanyardCardProps {
  */
 export function StaticLanyardCard({ frontImage, backImage, strapColor }: StaticLanyardCardProps) {
   const [showBack, setShowBack] = useState(false);
-  const frontSrc = frontImage || DEFAULT_FRONTEND_CARD_URL;
-  const backSrc = backImage || DEFAULT_DESIGNER_CARD_URL;
+  const rawFront = frontImage || DEFAULT_FRONTEND_CARD_URL;
+  const rawBack = backImage || DEFAULT_DESIGNER_CARD_URL;
+  const frontSrc = rawFront === DEFAULT_FRONTEND_CARD_URL ? "/card-front-lcp.webp" : rawFront;
+  const backSrc = rawBack === DEFAULT_DESIGNER_CARD_URL ? "/card-back-lcp.webp" : rawBack;
   const cardImage = showBack ? backSrc : frontSrc;
 
   return (

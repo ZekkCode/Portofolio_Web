@@ -303,6 +303,7 @@ function generateActiveStickers(): ActiveSticker[] {
 
 export function BackgroundStickers() {
   const mounted = useMounted();
+  const [ready, setReady] = useState(false);
   const [viewportWidth, setViewportWidth] = useState(() =>
     typeof window !== "undefined" ? window.innerWidth : 0
   );
@@ -317,21 +318,55 @@ export function BackgroundStickers() {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
+  // Defer decorative peripheral stickers until after initial paint settles (prevents desktop CLS & speeds up Speed Index)
+  useEffect(() => {
+    if (!mounted || typeof window === "undefined") return;
+    let cancelled = false;
+    const activate = () => {
+      if (!cancelled) setReady(true);
+    };
+    const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback;
+    const cic = (window as unknown as { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback;
+    let idleId: number | null = null;
+    let timerId: ReturnType<typeof setTimeout> | null = null;
+
+    const schedule = () => {
+      if (ric) {
+        idleId = ric(activate, { timeout: 1200 });
+      } else {
+        timerId = setTimeout(activate, 450);
+      }
+    };
+
+    if (document.readyState === "complete") {
+      schedule();
+    } else {
+      window.addEventListener("load", schedule, { once: true });
+    }
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener("load", schedule);
+      if (idleId !== null && cic) cic(idleId);
+      if (timerId !== null) clearTimeout(timerId);
+    };
+  }, [mounted]);
+
   // Only render background stickers when peripheral gutters beside max-w-5xl (1024px) are wide enough
   // so stickers never overflow onto section headings or body content on mobile/tablet/narrow viewports.
   const hasPeripheralGutter = viewportWidth >= 1160;
   const activeStickers = useMemo(
-    () => (mounted && hasPeripheralGutter ? generateActiveStickers() : []),
-    [mounted, hasPeripheralGutter]
+    () => (mounted && ready && hasPeripheralGutter ? generateActiveStickers() : []),
+    [mounted, ready, hasPeripheralGutter]
   );
 
-  if (!mounted || !hasPeripheralGutter || activeStickers.length === 0) {
+  if (!mounted || !ready || !hasPeripheralGutter || activeStickers.length === 0) {
     return null;
   }
 
   return (
     <div
-      className="pointer-events-none absolute inset-0 z-0 overflow-hidden select-none"
+      className="pointer-events-none absolute inset-0 z-0 overflow-hidden select-none [contain:layout_style]"
       aria-hidden="true"
     >
       {activeStickers.map(({ slot, logo, rotation, width }) => {
@@ -339,9 +374,14 @@ export function BackgroundStickers() {
         const shiftExpr = clampedShift >= 0 ? `+ ${clampedShift}px` : `- ${Math.abs(clampedShift)}px`;
         const outerOffset = width + 32;
         const horizontalExpr = `clamp(6px, calc(50% - 512px - ${outerOffset}px ${shiftExpr}), 220px)`;
+        // Anchor hero-band stickers in fixed px so below-the-fold height changes never shift above-the-fold CLS
+        const topValue =
+          slot.topPercent < 10
+            ? `${Math.round(slot.topPercent * 72)}px`
+            : `${slot.topPercent}%`;
         const slotStyle: React.CSSProperties = {
           position: "absolute",
-          top: `${slot.topPercent}%`,
+          top: topValue,
           ...(slot.side === "left" ? { left: horizontalExpr } : { right: horizontalExpr }),
           width: `${width + 24}px`,
           height: `${width + 24}px`,

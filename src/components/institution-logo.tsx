@@ -117,7 +117,7 @@ export function InstitutionLogo({
       data-logo-fallback={fallbackIcon ? "icon" : "initials"}
       title={cleanName || undefined}
       aria-hidden="true"
-      className={`inline-flex shrink-0 items-center justify-center rounded-lg border border-line/60 bg-surface/60 font-mono font-bold tracking-tight text-muted select-none dark:border-line/40 dark:bg-slate-900/60 ${metrics.fallback} ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center rounded-lg border border-line/60 bg-surface font-mono font-bold tracking-tight text-body select-none dark:border-line/40 dark:bg-slate-900/60 dark:text-slate-300 ${metrics.fallback} ${className}`}
       style={style}
     >
       {fallbackIcon ?? initials}

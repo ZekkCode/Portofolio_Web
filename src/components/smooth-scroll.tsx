@@ -84,9 +84,15 @@ function ScrollTriggerBridge() {
     let resizeTimer: ReturnType<typeof setTimeout> | null = null;
     let refreshRaf = 0;
     let isRefreshing = false;
-    let lastHeight = document.documentElement.scrollHeight;
+    let lastHeight = 0;
     let lastWidth = window.innerWidth;
     let lastWheelAt = 0;
+    const initMeasureRaf = requestAnimationFrame(() => {
+      if (!cancelled) {
+        lastHeight = document.documentElement.scrollHeight;
+        lastWidth = window.innerWidth;
+      }
+    });
 
     const markScrollActivity = () => {
       lastWheelAt = performance.now();
@@ -154,6 +160,7 @@ function ScrollTriggerBridge() {
       window.removeEventListener("touchmove", markScrollActivity);
       if (resizeTimer) clearTimeout(resizeTimer);
       if (refreshRaf) cancelAnimationFrame(refreshRaf);
+      cancelAnimationFrame(initMeasureRaf);
       resizeObserver?.disconnect();
     };
   }, []);

@@ -114,51 +114,55 @@ export function AcademicJourneySection() {
     const updateBounds = () => {
       maxScrollRef.current = Math.max(0, container.scrollWidth - container.clientWidth);
     };
-    updateBounds();
 
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(updateBounds) : null;
     ro?.observe(container);
 
-    const ctx = gsap.context(() => {
-      let lastAppliedLeft = -1;
-      ScrollTrigger.create({
-        trigger: section,
-        start: "top 82%",
-        end: "bottom 22%",
-        scrub: 0.65,
-        invalidateOnRefresh: true,
-        onRefresh: updateBounds,
-        onUpdate: (self) => {
-          const p = self.progress;
-          if (progressBarRef.current) {
-            progressBarRef.current.style.transform = `scaleX(${p})`;
-          }
-
-          if (performance.now() < manualOverrideUntilRef.current) {
-            return;
-          }
-
-          const activeIdx = Math.min(
-            items.length - 1,
-            Math.max(0, Math.floor(p * items.length + 0.15))
-          );
-          commitActiveIndex(activeIdx);
-
-          const maxScroll = maxScrollRef.current;
-          if (maxScroll > 0) {
-            const targetLeft = maxScroll * p;
-            if (Math.abs(targetLeft - lastAppliedLeft) >= 1) {
-              lastAppliedLeft = targetLeft;
-              container.scrollLeft = targetLeft;
+    let ctx: gsap.Context | null = null;
+    const rafId = requestAnimationFrame(() => {
+      updateBounds();
+      ctx = gsap.context(() => {
+        let lastAppliedLeft = -1;
+        ScrollTrigger.create({
+          trigger: section,
+          start: "top 82%",
+          end: "bottom 22%",
+          scrub: 0.65,
+          invalidateOnRefresh: true,
+          onRefresh: updateBounds,
+          onUpdate: (self) => {
+            const p = self.progress;
+            if (progressBarRef.current) {
+              progressBarRef.current.style.transform = `scaleX(${p})`;
             }
-          }
-        },
-      });
-    }, sectionRef);
+
+            if (performance.now() < manualOverrideUntilRef.current) {
+              return;
+            }
+
+            const activeIdx = Math.min(
+              items.length - 1,
+              Math.max(0, Math.floor(p * items.length + 0.15))
+            );
+            commitActiveIndex(activeIdx);
+
+            const maxScroll = maxScrollRef.current;
+            if (maxScroll > 0) {
+              const targetLeft = maxScroll * p;
+              if (Math.abs(targetLeft - lastAppliedLeft) >= 1) {
+                lastAppliedLeft = targetLeft;
+                container.scrollLeft = targetLeft;
+              }
+            }
+          },
+        });
+      }, sectionRef);
+    });
 
     return () => {
+      cancelAnimationFrame(rafId);
       ro?.disconnect();
-      ctx.revert();
+      ctx?.revert();
     };
   }, [items.length, prefersReducedMotion, commitActiveIndex]);
 
@@ -376,8 +380,8 @@ export function AcademicJourneySection() {
               }}
               className={`shrink-0 w-[88vw] sm:w-[420px] lg:w-[460px] rounded-2xl border bg-white p-5 sm:p-6 transition-colors duration-150 dark:bg-[#111422] ${
                 isActive
-                  ? "border-brand dark:border-blue-500/80 opacity-100"
-                  : "border-line/80 hover:border-brand/40 opacity-85 hover:opacity-100 dark:border-line/50"
+                  ? "border-brand dark:border-blue-500/80"
+                  : "border-line/80 hover:border-brand/40 dark:border-line/50"
               }`}
             >
               {/* Card Header: Institution First, Clean Logo & Understated Status */}
@@ -402,8 +406,8 @@ export function AcademicJourneySection() {
                       <span
                         className={`inline-flex items-center gap-1.5 shrink-0 pt-0.5 text-[11px] font-medium ${
                           edu.current
-                            ? "text-emerald-600 dark:text-emerald-400"
-                            : "text-muted"
+                            ? "text-emerald-700 dark:text-emerald-400"
+                            : "text-body dark:text-slate-300"
                         }`}
                       >
                         {edu.current && (

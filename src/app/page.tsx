@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useTranslation } from "react-i18next";
@@ -144,17 +144,18 @@ function Header() {
           {logoUrl.startsWith("/") && !logoUrl.startsWith("//") ? (
             <Image
               src={logoUrl}
-              alt={brandName}
+              alt=""
               width={32}
               height={32}
               sizes="32px"
+              loading="eager"
               className="size-8 rounded-full object-cover border border-brand/35 shadow-xs"
             />
           ) : (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={logoUrl}
-              alt={brandName}
+              alt=""
               width={32}
               height={32}
               decoding="async"
@@ -389,9 +390,10 @@ function Stack() {
   const currentMobileGroup = disciplines.find((d) => d.key === activeMobileCategory) || disciplines[0];
 
   const marqueeSeed = marqueeTools.length > 0 ? marqueeTools : [];
+  const repeatCount = marqueeSeed.length >= 8 ? 2 : 4;
   const stackRow1 = useMemo(
-    () => (marqueeSeed.length > 0 ? Array.from({ length: 4 }, () => marqueeSeed).flat() : []),
-    [marqueeSeed]
+    () => (marqueeSeed.length > 0 ? Array.from({ length: repeatCount }, () => marqueeSeed).flat() : []),
+    [marqueeSeed, repeatCount]
   );
   const stackRow2 = useMemo(() => {
     if (marqueeSeed.length === 0) return [];
@@ -400,8 +402,8 @@ function Stack() {
       ...marqueeSeed.slice(offsetCount),
       ...marqueeSeed.slice(0, offsetCount),
     ];
-    return Array.from({ length: 4 }, () => offsetTools).flat();
-  }, [marqueeSeed]);
+    return Array.from({ length: repeatCount }, () => offsetTools).flat();
+  }, [marqueeSeed, repeatCount]);
 
   return (
     <section id="stack" className="relative z-[2] mx-auto w-full max-w-5xl scroll-mt-24 px-4 sm:px-5 py-10 sm:py-20">
@@ -632,9 +634,9 @@ function Stack() {
                   <div
                     key={`row1-${tool.id}-${idx}`}
                     aria-hidden={idx >= marqueeSeed.length ? "true" : undefined}
-                    className="group/tool relative flex size-12 sm:size-14 shrink-0 items-center justify-center rounded-2xl border border-line/70 bg-white/95 p-2.5 transition-colors duration-200 hover:z-30 hover:border-brand/40 hover:bg-white dark:border-line/40 dark:bg-slate-900/90 dark:hover:border-blue-500/40 dark:hover:bg-slate-900 cursor-default"
+                    data-tip={tool.name}
+                    className="marquee-tip group/tool relative flex size-12 sm:size-14 shrink-0 items-center justify-center rounded-2xl border border-line/70 bg-white/95 p-2.5 transition-colors duration-200 hover:z-30 hover:border-brand/40 hover:bg-white dark:border-line/40 dark:bg-slate-900/90 dark:hover:border-blue-500/40 dark:hover:bg-slate-900 cursor-default"
                     title={tool.desc ? `${tool.name} — ${tool.desc}` : tool.name}
-                    aria-label={tool.name}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -650,13 +652,6 @@ function Stack() {
                           : ""
                       }`}
                     />
-
-                    <span
-                      role="tooltip"
-                      className="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 opacity-0 scale-90 group-hover/tool:opacity-100 group-hover/tool:scale-100 transition-all duration-200 z-30 whitespace-nowrap rounded-md bg-slate-900/95 px-2.5 py-0.5 text-[11px] font-medium text-white shadow-md dark:bg-white dark:text-slate-900 dark:border dark:border-slate-200 after:content-[''] after:absolute after:top-full after:left-1/2 after:-translate-x-1/2 after:border-4 after:border-transparent after:border-t-slate-900/95 dark:after:border-t-white"
-                    >
-                      {tool.name}
-                    </span>
                   </div>
                 ))}
               </div>
@@ -665,14 +660,14 @@ function Stack() {
                 {stackRow2.map((tool, idx) => (
                   <div
                     key={`row2-${tool.id}-${idx}`}
-                    className="group/tool relative flex size-12 sm:size-14 shrink-0 items-center justify-center rounded-2xl border border-line/70 bg-white/95 p-2.5 transition-colors duration-200 hover:z-30 hover:border-brand/40 hover:bg-white dark:border-line/40 dark:bg-slate-900/90 dark:hover:border-blue-500/40 dark:hover:bg-slate-900 cursor-default"
+                    data-tip={tool.name}
+                    className="marquee-tip marquee-tip-bottom group/tool relative flex size-12 sm:size-14 shrink-0 items-center justify-center rounded-2xl border border-line/70 bg-white/95 p-2.5 transition-colors duration-200 hover:z-30 hover:border-brand/40 hover:bg-white dark:border-line/40 dark:bg-slate-900/90 dark:hover:border-blue-500/40 dark:hover:bg-slate-900 cursor-default"
                     title={tool.desc ? `${tool.name} — ${tool.desc}` : tool.name}
-                    aria-label={tool.name}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={tool.icon}
-                      alt={tool.name}
+                      alt=""
                       width={28}
                       height={28}
                       loading="lazy"
@@ -683,13 +678,6 @@ function Stack() {
                           : ""
                       }`}
                     />
-
-                    <span
-                      role="tooltip"
-                      className="pointer-events-none absolute -bottom-8 left-1/2 -translate-x-1/2 opacity-0 scale-90 group-hover/tool:opacity-100 group-hover/tool:scale-100 transition-all duration-200 z-30 whitespace-nowrap rounded-md bg-slate-900/95 px-2.5 py-0.5 text-[11px] font-medium text-white shadow-md dark:bg-white dark:text-slate-900 dark:border dark:border-slate-200 after:content-[''] after:absolute after:bottom-full after:left-1/2 after:-translate-x-1/2 after:border-4 after:border-transparent after:border-b-slate-900/95 dark:after:border-b-white"
-                    >
-                      {tool.name}
-                    </span>
                   </div>
                 ))}
               </div>
@@ -1015,11 +1003,21 @@ export default function Home() {
     <>
       <BackgroundGrid />
       <Header />
-      <PortfolioPillNav />
+      <Suspense fallback={null}>
+        <PortfolioPillNav />
+      </Suspense>
       <ScrollToTop />
       <main className="relative pe-14 min-[480px]:pe-11 md:pe-0 transition-[padding] duration-200">
         <BackgroundStickers />
-        {orderedKeys.map((key) => renderSection(key))}
+        {orderedKeys.map((key) =>
+          key === "hero" ? (
+            renderSection(key)
+          ) : (
+            <Suspense key={key} fallback={null}>
+              {renderSection(key)}
+            </Suspense>
+          )
+        )}
       </main>
       <Footer />
     </>

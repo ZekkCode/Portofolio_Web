@@ -171,8 +171,8 @@ export function queryBuddyKnowledge(
     if (count > 0) {
       return {
         reply: isEn
-          ? `There are ${count} published ${isFrontendFilter ? "IT/Web " : isDesignFilter ? "UI/UX & Design " : ""}project(s), including: ${names}.`
-          : `Saat ini terdapat ${count} proyek ${isFrontendFilter ? "IT/Web " : isDesignFilter ? "UI/UX & Desain " : ""}terpublikasi, meliputi: ${names}.`,
+          ? `There are ${count} published ${isFrontendFilter ? "IT/Web " : isDesignFilter ? "UI/UX & Design " : ""}project(s) (with source repositories on GitHub), including: ${names}.`
+          : `Saat ini terdapat ${count} proyek ${isFrontendFilter ? "IT/Web " : isDesignFilter ? "UI/UX & Desain " : ""}terpublikasi (lengkap dengan repositori kode di GitHub), meliputi: ${names}.`,
         action: "success",
         link: "#proyek",
         linkLabel: isEn ? "Explore Projects" : "Lihat Grid Proyek",
@@ -300,9 +300,9 @@ export function queryBuddyKnowledge(
   }
 
   // 10. Career & Experience
-  if (/pengalaman|karier|career|organisasi|kerja|experience|riwayat kerja/i.test(query)) {
+  if (/pengalaman|karier|career|organisasi|kerja|experience|riwayat kerja|gdgoc|himatif|koalisi|eecom|triple/i.test(query)) {
     if (pubExp.length > 0) {
-      const expList = pubExp.slice(0, 4).map((e) => `${e.role} di ${e.org} (${e.period})`).join("; ");
+      const expList = pubExp.slice(0, 6).map((e) => `${e.role} di ${e.org} (${e.period})`).join("; ");
       return {
         reply: isEn
           ? `${profName}'s published experience records include ${pubExp.length} role(s): ${expList}.`

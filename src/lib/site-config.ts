@@ -934,13 +934,18 @@ export const defaultEducation: EducationItem[] = [
 export const defaultExperience: ExperienceItem[] = profile.experience.map((e, idx) => ({
   id: `exp-${idx + 1}`,
   role: e.role,
-  roleEn: e.role,
+  roleEn: e.roleEn,
   org: e.org,
+  orgUrl: e.orgUrl || undefined,
+  type: e.type,
   place: e.place,
   period: e.period,
+  startDate: e.startDate,
+  current: e.current,
   desc: e.desc,
-  descEn: e.desc,
+  descEn: e.descEn,
   published: true,
+  visible: true,
   sortOrder: idx + 1,
 }));
 

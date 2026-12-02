@@ -31,7 +31,7 @@ import {
   isSectionVisible,
 } from "@/lib/content/selectors";
 import { getOtherToolsCategoryLabel } from "@/lib/content/tech-stack-categories";
-import { ArrowRight, Mail } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Mail } from "lucide-react";
 import { AboutPersonaCard } from "@/components/about-persona-card";
 import { SocialIcon, getSocialHoverClasses } from "@/components/social-icon";
 import { AnimatedHeroTitle } from "@/components/animated-hero-title";
@@ -256,6 +256,27 @@ function About() {
   const resolvedStats = getPublishedStats(config);
   const publishedExperience = getPublishedExperience(config, locale);
 
+  const githubReposUrl = `${(
+    pubProfile.socials.find((s) => s.platform.toLowerCase() === "github")?.href ||
+    `https://github.com/${pubProfile.githubUsername || "ZekkCode"}`
+  ).replace(/\/$/, "")}?tab=repositories`;
+
+  const orgSummary = useMemo(() => {
+    const shortNames = publishedExperience
+      .filter((e) => !e.type || e.type === "organization" || e.type === "community")
+      .map((e) => {
+        const raw = (e.org || "").trim();
+        if (/google developer groups/i.test(raw)) return "GDGoC";
+        if (/himatif/i.test(raw)) return "HIMATIF";
+        if (/koalisi/i.test(raw)) return "KOALISI";
+        if (/eecom/i.test(raw)) return "EECOM";
+        if (/triple[\s-]?c/i.test(raw)) return "Triple-C";
+        return raw;
+      })
+      .filter(Boolean);
+    return Array.from(new Set(shortNames)).join(" · ");
+  }, [publishedExperience]);
+
   const statItems = [
     { value: String(resolvedStats.projectsCount), key: "projects" },
     { value: String(resolvedStats.certificatesCount), key: "certificates" },
@@ -299,6 +320,22 @@ function About() {
                   <dd className="mt-1 font-display text-2xl sm:text-3xl font-extrabold tracking-tight tabular-nums text-ink leading-none">
                     {stat.value}
                   </dd>
+                  {stat.key === "projects" && (
+                    <a
+                      href={githubReposUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-brand hover:underline dark:text-blue-400"
+                    >
+                      <span>{locale === "en" ? "Repositories on GitHub" : "Repo di GitHub"}</span>
+                      <ArrowUpRight className="size-3 shrink-0" />
+                    </a>
+                  )}
+                  {stat.key === "organizations" && orgSummary && (
+                    <p className="mt-1.5 text-[11px] leading-snug text-muted">
+                      {orgSummary}
+                    </p>
+                  )}
                 </div>
               ))}
             </dl>

@@ -134,7 +134,7 @@ export function ProjectsClient() {
         {/* Hero Section */}
         <div className="mb-8">
           <h1 className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-ink">
-            {isEn ? "Featured Works & Software Projects" : "Katalog Proyek & Portofolio"}
+            {isEn ? "Projects & Portfolio" : "Katalog Proyek & Portofolio"}
           </h1>
           <p className="mt-3 max-w-3xl text-sm sm:text-base leading-relaxed text-body">
             {isEn

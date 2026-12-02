@@ -47,7 +47,7 @@ export const profile = {
     "Memiliki latar belakang desain grafis, multimedia, serta perakitan dan pemeliharaan perangkat komputer. Berpengalaman merancang antarmuka web yang terstruktur, cepat, dan mudah digunakan untuk organisasi kampus dan klien.",
   ],
   stats: [
-    { value: "40", label: "Proyek Selesai" },
+    { value: "40", label: "Proyek di GitHub" },
     { value: "53", label: "Sertifikat" },
     { value: "2+", label: "Tahun Pengalaman" },
     { value: "5", label: "Organisasi" },

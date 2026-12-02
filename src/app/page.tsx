@@ -327,7 +327,7 @@ function About() {
                       rel="noopener noreferrer"
                       className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-brand hover:underline dark:text-blue-400"
                     >
-                      <span>{locale === "en" ? "Repositories on GitHub" : "Repo di GitHub"}</span>
+                      <span>github.com/{pubProfile.githubUsername || "ZekkCode"}</span>
                       <ArrowUpRight className="size-3 shrink-0" />
                     </a>
                   )}

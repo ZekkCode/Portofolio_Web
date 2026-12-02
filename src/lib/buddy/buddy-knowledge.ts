@@ -172,8 +172,8 @@ export function queryBuddyKnowledge(
     if (count > 0) {
       return {
         reply: isEn
-          ? `${profName} has ${ghRepoTotal} public repositories on GitHub, with ${count} featured ${isFrontendFilter ? "IT/Web " : isDesignFilter ? "UI/UX & Design " : ""}project(s) highlighted here: ${names}.`
-          : `${profName} memiliki ${ghRepoTotal} repositori publik di GitHub, dengan ${count} proyek ${isFrontendFilter ? "IT/Web " : isDesignFilter ? "UI/UX & Desain " : ""}pilihan yang ditampilkan di sini: ${names}.`,
+          ? `${profName} has ${ghRepoTotal} ${isFrontendFilter ? "IT/Web " : isDesignFilter ? "UI/UX & Design " : ""}projects on GitHub, including ${names}.`
+          : `${profName} memiliki ${ghRepoTotal} proyek ${isFrontendFilter ? "IT/Web " : isDesignFilter ? "UI/UX & Desain " : ""}di GitHub, di antaranya: ${names}.`,
         action: "success",
         link: "#proyek",
         linkLabel: isEn ? "Explore Projects" : "Lihat Grid Proyek",

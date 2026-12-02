@@ -40,7 +40,7 @@ export const translations = {
       metaEducationVal: "Informatika UTM (2024)",
       statsTitle: "Rekam jejak & metrik pengalaman",
       stats: {
-        projects: "Proyek Selesai",
+        projects: "Proyek di GitHub",
         certificates: "Sertifikat",
         years: "Tahun Pengalaman",
         organizations: "Organisasi",
@@ -129,9 +129,9 @@ export const translations = {
       otherTitle: TECH_STACK_FALLBACK_CATEGORY_LABEL.id,
     },
     projects: {
-      title: "Proyek Pilihan",
+      title: "Proyek",
       desc: "Aplikasi web, sistem informasi, dan tools yang dibangun untuk menyelesaikan masalah nyata.",
-      featuredBadge: "Studi Kasus Pilihan",
+      featuredBadge: "Studi Kasus",
       viewRepo: "Lihat repositori",
       previewBtn: "Pratinjau",
       challenge: "Tantangan:",
@@ -242,7 +242,7 @@ export const translations = {
       metaEducationVal: "Informatics UTM (2024)",
       statsTitle: "Track record & experience metrics",
       stats: {
-        projects: "Projects Completed",
+        projects: "Projects on GitHub",
         certificates: "Certificates",
         years: "Years Experience",
         organizations: "Organizations",
@@ -331,9 +331,9 @@ export const translations = {
       otherTitle: TECH_STACK_FALLBACK_CATEGORY_LABEL.en,
     },
     projects: {
-      title: "Selected Projects",
+      title: "Projects",
       desc: "Web applications, information systems, and practical tools built for real needs.",
-      featuredBadge: "Featured Case Study",
+      featuredBadge: "Case Study",
       viewRepo: "View repository",
       previewBtn: "Preview",
       challenge: "Challenge:",

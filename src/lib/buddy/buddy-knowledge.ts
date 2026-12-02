@@ -167,12 +167,13 @@ export function queryBuddyKnowledge(
 
     const count = matching.length;
     const names = matching.slice(0, 4).map((p) => p.title).join(", ");
+    const ghRepoTotal = config?.stats?.githubReposCount || 40;
 
     if (count > 0) {
       return {
         reply: isEn
-          ? `There are ${count} published ${isFrontendFilter ? "IT/Web " : isDesignFilter ? "UI/UX & Design " : ""}project(s) (with source repositories on GitHub), including: ${names}.`
-          : `Saat ini terdapat ${count} proyek ${isFrontendFilter ? "IT/Web " : isDesignFilter ? "UI/UX & Desain " : ""}terpublikasi (lengkap dengan repositori kode di GitHub), meliputi: ${names}.`,
+          ? `${profName} has ${ghRepoTotal} public repositories on GitHub, with ${count} featured ${isFrontendFilter ? "IT/Web " : isDesignFilter ? "UI/UX & Design " : ""}project(s) highlighted here: ${names}.`
+          : `${profName} memiliki ${ghRepoTotal} repositori publik di GitHub, dengan ${count} proyek ${isFrontendFilter ? "IT/Web " : isDesignFilter ? "UI/UX & Desain " : ""}pilihan yang ditampilkan di sini: ${names}.`,
         action: "success",
         link: "#proyek",
         linkLabel: isEn ? "Explore Projects" : "Lihat Grid Proyek",

@@ -10,6 +10,7 @@ import { profile } from "@/lib/profile";
 import { resolveSafeHostContext } from "@/lib/seo/allowed-hosts";
 import { fetchPublishedContent, fetchPublishedContentWithMeta } from "@/lib/content/public-content";
 import { toPublicSiteConfig } from "@/lib/content/public-config-sanitizer";
+import { fetchGitHubPublicReposCount } from "@/lib/github-stats";
 import { SiteStoreBootstrapProvider } from "@/lib/site-store";
 import { I18nLocaleProvider } from "@/components/i18n-locale-provider";
 import {
@@ -263,7 +264,16 @@ export default async function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   const publishedMeta = await fetchPublishedContentWithMeta();
   const config = publishedMeta.config;
-  const publicBootstrapConfig = toPublicSiteConfig(config);
+  const ghUsername = config.generalProfile?.githubUsername || "ZekkCode";
+  const ghFallback = config.stats?.githubReposCount || 40;
+  const liveGithubReposCount = await fetchGitHubPublicReposCount(ghUsername, ghFallback);
+  const publicBootstrapConfig = toPublicSiteConfig({
+    ...config,
+    stats: {
+      ...config.stats,
+      githubReposCount: liveGithubReposCount,
+    },
+  });
 
   let rawLayoutHost = "";
   let locale: "id" | "en" = "id";

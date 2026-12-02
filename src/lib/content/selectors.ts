@@ -886,8 +886,12 @@ export function getPublishedStats(
   }
 
   const auto = computeAutoStatsBreakdown(config, options);
+  const githubRepos =
+    typeof statsConfig?.githubReposCount === "number" && statsConfig.githubReposCount > 0
+      ? statsConfig.githubReposCount
+      : 0;
   return {
-    projectsCount: auto.projectsCount,
+    projectsCount: Math.max(auto.projectsCount, githubRepos),
     certificatesCount: auto.certificatesCount,
     experienceYears: auto.experienceYears,
     organizationsCount: auto.organizationsCount,

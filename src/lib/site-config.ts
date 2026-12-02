@@ -135,6 +135,7 @@ export type StatsConfig = {
   sinceYear?: number;
   includeAchievementsInCerts?: boolean;
   projectsCount: number;
+  githubReposCount?: number;
   certificatesCount: number;
   experienceYears: string;
   organizationsCount: number;
@@ -707,9 +708,10 @@ export const defaultStats: StatsConfig = {
   sinceYear: 2020,
   includeAchievementsInCerts: false,
   projectsCount: 0,
+  githubReposCount: 40,
   certificatesCount: 8,
   experienceYears: "2+",
-  organizationsCount: 3,
+  organizationsCount: 5,
 };
 
 export const defaultProjectCategories: ProjectCategoryConfig[] = [
@@ -1365,6 +1367,7 @@ export const normalizeConfig = (input: unknown): SiteConfig => {
         sinceYear: typeof rawStats.sinceYear === "number" ? rawStats.sinceYear : defaultStats.sinceYear,
         includeAchievementsInCerts: Boolean(rawStats.includeAchievementsInCerts),
         projectsCount: typeof rawStats.projectsCount === "number" ? rawStats.projectsCount : defaultStats.projectsCount,
+        githubReposCount: typeof rawStats.githubReposCount === "number" ? rawStats.githubReposCount : defaultStats.githubReposCount,
         certificatesCount: typeof rawStats.certificatesCount === "number" ? rawStats.certificatesCount : defaultStats.certificatesCount,
         experienceYears: typeof rawStats.experienceYears === "string" ? rawStats.experienceYears : defaultStats.experienceYears,
         organizationsCount: typeof rawStats.organizationsCount === "number" ? rawStats.organizationsCount : defaultStats.organizationsCount,

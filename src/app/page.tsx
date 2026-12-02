@@ -349,7 +349,7 @@ function About() {
 
         {/* Full-width Horizontal Career Experience Timeline (hidden cleanly when empty) */}
         {publishedExperience.length > 0 && (
-          <div className="pt-8 border-t border-line/60 dark:border-line/40">
+          <div className="relative z-[3] pt-10 sm:pt-12 border-t border-line/60 dark:border-line/40">
             <ExperienceTimeline />
           </div>
         )}

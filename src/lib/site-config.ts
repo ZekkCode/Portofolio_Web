@@ -939,6 +939,7 @@ export const defaultExperience: ExperienceItem[] = profile.experience.map((e, id
   roleEn: e.roleEn,
   org: e.org,
   orgUrl: e.orgUrl || undefined,
+  logo: e.logo || undefined,
   type: e.type,
   place: e.place,
   period: e.period,

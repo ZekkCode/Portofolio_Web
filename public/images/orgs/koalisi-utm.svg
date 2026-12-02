@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="koalisi-bg" x1="16" y1="8" x2="112" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#064E3B"/>
+    </linearGradient>
+    <linearGradient id="koalisi-accent" x1="24" y1="20" x2="104" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+  </defs>
+  <path d="M64 10L110 28V61C110 89.5 90.4 111.5 64 119C37.6 111.5 18 89.5 18 61V28L64 10Z" fill="url(#koalisi-bg)" stroke="url(#koalisi-accent)" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M64 20L100 34V60.5C100 83 84.6 100.8 64 107.6C43.4 100.8 28 83 28 60.5V34L64 20Z" stroke="#10B981" stroke-opacity="0.32" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M40 50L54 61L40 72" stroke="#34D399" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M60 72H86" stroke="#38BDF8" stroke-width="6.5" stroke-linecap="round"/>
+  <circle cx="86" cy="48" r="4.5" fill="#F59E0B"/>
+</svg>

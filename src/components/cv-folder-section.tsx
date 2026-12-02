@@ -261,6 +261,16 @@ export function CvFolderSection() {
     setModalOpen(true);
   };
 
+  // Parent-level Escape guard so pressing Escape while CvPreviewModal chunk is still loading cancels open state immediately
+  useEffect(() => {
+    if (!modalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setModalOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [modalOpen]);
+
   const cvSummary = useMemo(
     () => summarizeCvCollection(cvDocs, config?.cvSettings),
     [cvDocs, config?.cvSettings]

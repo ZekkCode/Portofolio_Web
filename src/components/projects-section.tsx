@@ -321,6 +321,16 @@ export function ProjectsSection() {
     return () => window.removeEventListener("hashchange", inspectUrl);
   }, [allPublishedProjects]);
 
+  // Parent-level Escape guard so pressing Escape while RepoPreviewModal chunk is still loading cancels open state immediately
+  useEffect(() => {
+    if (!selectedProject) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedProject(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedProject]);
+
   const activeFilterValid = categories.some((c) => c.key === filter);
   const effectiveFilter = activeFilterValid ? filter : "all";
 

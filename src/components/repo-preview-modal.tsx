@@ -1,10 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
+import { useLenis } from "lenis/react";
 import { ArrowRight, ExternalLink, BookOpen, Calendar, Users, Layers } from "lucide-react";
 import { useSiteConfig, type Project, type TechStackItem } from "@/lib/site-store";
 import { getPublishedProjectCategories } from "@/lib/content/selectors";
+import { useMounted } from "@/lib/use-mounted";
+import { lockBodyScroll } from "@/lib/scroll-lock";
 
 interface RepoPreviewModalProps {
   project: Project | null;
@@ -17,6 +21,10 @@ export function RepoPreviewModal({ project, isOpen, onClose }: RepoPreviewModalP
   const locale = (i18n.language || "id").startsWith("en") ? "en" : "id";
   const isEn = locale === "en";
   const config = useSiteConfig();
+  const mounted = useMounted();
+  const lenis = useLenis();
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   const [copied, setCopied] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
@@ -48,22 +56,24 @@ export function RepoPreviewModal({ project, isOpen, onClose }: RepoPreviewModalP
 
   const activeEntry = galleryEntries[selectedIndex] || galleryEntries[0] || null;
 
-  // Handle ESC key to close modal
+  // Handle ESC key, ref-counted scroll lock, and Lenis pause cleanly
   useEffect(() => {
     if (!isOpen) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") onCloseRef.current();
     };
 
+    const releaseScrollLock = lockBodyScroll();
+    lenis?.stop();
     window.addEventListener("keydown", handleKeyDown);
-    document.body.style.overflow = "hidden";
 
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "";
+      releaseScrollLock();
+      lenis?.start();
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, lenis]);
 
   const handleCopyLink = () => {
     const link = project?.previewUrl || project?.caseStudyUrl || project?.repo;
@@ -74,7 +84,7 @@ export function RepoPreviewModal({ project, isOpen, onClose }: RepoPreviewModalP
     });
   };
 
-  if (!isOpen || !project) return null;
+  if (!isOpen || !project || !mounted || typeof document === "undefined") return null;
 
   // Extract repository path / slug
   const repoSlug = project.repo
@@ -108,7 +118,7 @@ export function RepoPreviewModal({ project, isOpen, onClose }: RepoPreviewModalP
     (tag) => tag && !linkedTechNames.has(tag.toLowerCase())
   );
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
@@ -361,7 +371,8 @@ export function RepoPreviewModal({ project, isOpen, onClose }: RepoPreviewModalP
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 

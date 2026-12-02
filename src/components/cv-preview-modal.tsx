@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useLenis } from "lenis/react";
 import { useSiteConfig } from "@/lib/site-store";
+import { lockBodyScroll } from "@/lib/scroll-lock";
 import { getPublishedCvDocs, getPublishedCvSettings } from "@/lib/content/selectors";
 import { resolveCvDocumentInfo, summarizeCvCollection } from "@/lib/content/cv-documents";
 import type { CvDocConfig, SiteConfig } from "@/lib/site-config";
@@ -413,12 +414,11 @@ export function CvPreviewModal({
       }
     };
 
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const releaseScrollLock = lockBodyScroll();
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      document.body.style.overflow = originalOverflow;
+      releaseScrollLock();
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [isOpen, handleClose, prevPage, nextPage]);

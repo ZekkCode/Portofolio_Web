@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
+import { lockBodyScroll } from "@/lib/scroll-lock";
 import {
   Award,
   ShieldCheck,
@@ -263,24 +264,26 @@ export function CertificatePreviewModal({
 }: CertificatePreviewModalProps) {
   const { t } = useTranslation();
   const mounted = useMounted();
+  const isOpen = Boolean(cert);
+  const callbacksRef = useRef({ onClose, onPrev, onNext });
+  callbacksRef.current = { onClose, onPrev, onNext };
 
   useEffect(() => {
-    if (!cert) return;
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    if (!isOpen) return;
+    const releaseScrollLock = lockBodyScroll();
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-      if (e.key === "ArrowLeft" && onPrev) onPrev();
-      if (e.key === "ArrowRight" && onNext) onNext();
+      if (e.key === "Escape") callbacksRef.current.onClose();
+      if (e.key === "ArrowLeft" && callbacksRef.current.onPrev) callbacksRef.current.onPrev();
+      if (e.key === "ArrowRight" && callbacksRef.current.onNext) callbacksRef.current.onNext();
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => {
-      document.body.style.overflow = originalOverflow;
+      releaseScrollLock();
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [cert, onClose, onPrev, onNext]);
+  }, [isOpen]);
 
   if (!cert || !mounted || typeof document === "undefined") return null;
 

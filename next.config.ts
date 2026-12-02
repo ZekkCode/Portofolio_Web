@@ -46,9 +46,7 @@ const nextConfig: NextConfig = {
   typescript: {
     ignoreBuildErrors: false,
   },
-  experimental: {
-    inlineCss: true,
-  },
+  compress: true,
   async rewrites() {
     return [
       {

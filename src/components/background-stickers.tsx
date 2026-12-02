@@ -318,39 +318,46 @@ export function BackgroundStickers() {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  // Defer decorative peripheral stickers until after initial paint settles (prevents desktop CLS & speeds up Speed Index)
+  // Activate decorative peripheral stickers on first interaction/scroll (identical to DynamicShapeGrid & BuddyClient)
+  // so initial load fires zero extra image requests while still displaying all stickers immediately on engagement.
   useEffect(() => {
-    if (!mounted || typeof window === "undefined") return;
-    let cancelled = false;
+    if (!mounted || ready || typeof window === "undefined") return;
+    let originX: number | null = null;
+    let originY: number | null = null;
     const activate = () => {
-      if (!cancelled) setReady(true);
+      setReady(true);
+      cleanup();
     };
-    const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback;
-    const cic = (window as unknown as { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback;
-    let idleId: number | null = null;
-    let timerId: ReturnType<typeof setTimeout> | null = null;
-
-    const schedule = () => {
-      if (ric) {
-        idleId = ric(activate, { timeout: 1200 });
-      } else {
-        timerId = setTimeout(activate, 450);
+    const onPointerMove = (e: PointerEvent) => {
+      if (originX === null || originY === null) {
+        originX = e.clientX;
+        originY = e.clientY;
+        return;
+      }
+      if (Math.hypot(e.clientX - originX, e.clientY - originY) > 6) {
+        activate();
       }
     };
-
-    if (document.readyState === "complete") {
-      schedule();
-    } else {
-      window.addEventListener("load", schedule, { once: true });
-    }
-
-    return () => {
-      cancelled = true;
-      window.removeEventListener("load", schedule);
-      if (idleId !== null && cic) cic(idleId);
-      if (timerId !== null) clearTimeout(timerId);
+    const onScroll = () => {
+      if (window.scrollY > 24) activate();
     };
-  }, [mounted]);
+    const cleanup = () => {
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerdown", activate);
+      window.removeEventListener("touchstart", activate);
+      window.removeEventListener("wheel", activate);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("keydown", activate);
+    };
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("pointerdown", activate, { once: true, passive: true });
+    window.addEventListener("touchstart", activate, { once: true, passive: true });
+    window.addEventListener("wheel", activate, { once: true, passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("keydown", activate, { once: true, passive: true });
+
+    return cleanup;
+  }, [mounted, ready]);
 
   // Only render background stickers when peripheral gutters beside max-w-5xl (1024px) are wide enough
   // so stickers never overflow onto section headings or body content on mobile/tablet/narrow viewports.

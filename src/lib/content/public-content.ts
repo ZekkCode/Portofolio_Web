@@ -11,10 +11,15 @@ type PublishedContentCache = {
   snapshot: SiteConfig | null;
   updatedAt: string | undefined;
   timestamp: number;
+  inflight: Promise<{
+    config: SiteConfig;
+    updatedAt?: string;
+    provider: "local-store" | "supabase" | "default";
+  }> | null;
 };
 
 const GLOBAL_CACHE_KEY = "__zekkPublishedContentCache" as const;
-const MEMORY_TTL_MS = 15 * 1000;
+const MEMORY_TTL_MS = 120 * 1000;
 
 function getPublishedCache(): PublishedContentCache {
   const g = globalThis as typeof globalThis & {
@@ -25,6 +30,7 @@ function getPublishedCache(): PublishedContentCache {
       snapshot: null,
       updatedAt: undefined,
       timestamp: 0,
+      inflight: null,
     };
   }
   return g[GLOBAL_CACHE_KEY];
@@ -48,72 +54,94 @@ export async function fetchPublishedContentWithMeta(options?: {
     };
   }
 
-  // Gunakan penyimpan lokal hanya jika mode local store memang aktif (konsisten dengan /api/config)
-  if (useLocalStore) {
-    const localDoc = await readLocalCmsDoc<Partial<SiteConfig>>("current");
-    if (localDoc?.config) {
-      cache.snapshot = normalizeConfig(localDoc.config);
-      cache.updatedAt = localDoc.updated_at;
-      cache.timestamp = now;
-      return {
-        config: cache.snapshot,
-        updatedAt: localDoc.updated_at,
-        provider: "local-store",
-      };
-    }
+  if (!options?.bypassCache && cache.inflight) {
+    return cache.inflight;
   }
 
-  if (!isSupabaseConfigured() || isStrictLocalCmsStore()) {
-    return {
-      config: defaultSiteConfig,
-      provider: "default",
-    };
-  }
-
-  try {
-    const supabase = getServiceRoleClient() || getSupabaseClient();
-    if (!supabase) {
-      return { config: defaultSiteConfig, provider: "default" };
-    }
-
-    const { data, error } = await supabase
-      .from("site_config")
-      .select("config, updated_at")
-      .eq("id", "current")
-      .maybeSingle();
-
-    if (error || !data || !data.config) {
-      const { data: mainData } = await supabase
-        .from("site_config")
-        .select("config, updated_at")
-        .eq("id", "main")
-        .maybeSingle();
-
-      if (mainData?.config) {
-        cache.snapshot = normalizeConfig(mainData.config as Partial<SiteConfig>);
-        cache.updatedAt = mainData.updated_at;
-        cache.timestamp = now;
+  const runFetch = async (): Promise<{
+    config: SiteConfig;
+    updatedAt?: string;
+    provider: "local-store" | "supabase" | "default";
+  }> => {
+    // Gunakan penyimpan lokal hanya jika mode local store memang aktif (konsisten dengan /api/config)
+    if (useLocalStore) {
+      const localDoc = await readLocalCmsDoc<Partial<SiteConfig>>("current");
+      if (localDoc?.config) {
+        cache.snapshot = normalizeConfig(localDoc.config);
+        cache.updatedAt = localDoc.updated_at;
+        cache.timestamp = Date.now();
         return {
           config: cache.snapshot,
-          updatedAt: mainData.updated_at,
-          provider: "supabase",
+          updatedAt: localDoc.updated_at,
+          provider: "local-store",
         };
       }
-
-      return { config: defaultSiteConfig, provider: "default" };
     }
 
-    cache.snapshot = normalizeConfig(data.config as Partial<SiteConfig>);
-    cache.updatedAt = data.updated_at;
-    cache.timestamp = now;
-    return {
-      config: cache.snapshot,
-      updatedAt: data.updated_at,
-      provider: "supabase",
-    };
-  } catch {
-    return { config: defaultSiteConfig, provider: "default" };
+    if (!isSupabaseConfigured() || isStrictLocalCmsStore()) {
+      return {
+        config: defaultSiteConfig,
+        provider: "default",
+      };
+    }
+
+    try {
+      const supabase = getServiceRoleClient() || getSupabaseClient();
+      if (!supabase) {
+        return { config: defaultSiteConfig, provider: "default" };
+      }
+
+      const { data, error } = await supabase
+        .from("site_config")
+        .select("config, updated_at")
+        .eq("id", "current")
+        .maybeSingle();
+
+      if (error || !data || !data.config) {
+        const { data: mainData } = await supabase
+          .from("site_config")
+          .select("config, updated_at")
+          .eq("id", "main")
+          .maybeSingle();
+
+        if (mainData?.config) {
+          cache.snapshot = normalizeConfig(mainData.config as Partial<SiteConfig>);
+          cache.updatedAt = mainData.updated_at;
+          cache.timestamp = Date.now();
+          return {
+            config: cache.snapshot,
+            updatedAt: mainData.updated_at,
+            provider: "supabase",
+          };
+        }
+
+        return { config: defaultSiteConfig, provider: "default" };
+      }
+
+      cache.snapshot = normalizeConfig(data.config as Partial<SiteConfig>);
+      cache.updatedAt = data.updated_at;
+      cache.timestamp = Date.now();
+      return {
+        config: cache.snapshot,
+        updatedAt: data.updated_at,
+        provider: "supabase",
+      };
+    } catch {
+      return { config: defaultSiteConfig, provider: "default" };
+    }
+  };
+
+  if (options?.bypassCache) {
+    return runFetch();
   }
+
+  const promise = runFetch().finally(() => {
+    if (cache.inflight === promise) {
+      cache.inflight = null;
+    }
+  });
+  cache.inflight = promise;
+  return promise;
 }
 
 /**

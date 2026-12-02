@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useTranslation } from "react-i18next";
@@ -35,47 +35,25 @@ import { ArrowRight, Mail } from "lucide-react";
 import { AboutPersonaCard } from "@/components/about-persona-card";
 import { SocialIcon, getSocialHoverClasses } from "@/components/social-icon";
 import { AnimatedHeroTitle } from "@/components/animated-hero-title";
+import { PortfolioPillNav } from "@/components/portfolio-pill-nav";
+import { ExperienceTimeline } from "@/components/experience-timeline";
+import { AcademicJourneySection } from "@/components/academic-journey-section";
+import { AchievementsSection } from "@/components/achievements-section";
+import { ServicesSection } from "@/components/services-section";
+import { CvFolderSection } from "@/components/cv-folder-section";
+import { ProjectsSection } from "@/components/projects-section";
+import { BlogPreviewSection } from "@/components/blog-preview-section";
+import { CertificatesSection } from "@/components/certificates-section";
+import { FaqSection } from "@/components/faq-section";
+import { ContactForm } from "@/components/contact-form";
 
 const DynamicShapeGrid = dynamic(() => import("@/components/shape-grid"), {
   ssr: false,
 });
 
-const PortfolioPillNav = dynamic(() =>
-  import("@/components/portfolio-pill-nav").then((m) => m.PortfolioPillNav)
-);
 const BackgroundStickers = dynamic(
   () => import("@/components/background-stickers").then((m) => m.BackgroundStickers),
   { ssr: false }
-);
-const ExperienceTimeline = dynamic(() =>
-  import("@/components/experience-timeline").then((m) => m.ExperienceTimeline)
-);
-const AcademicJourneySection = dynamic(() =>
-  import("@/components/academic-journey-section").then((m) => m.AcademicJourneySection)
-);
-const AchievementsSection = dynamic(() =>
-  import("@/components/achievements-section").then((m) => m.AchievementsSection)
-);
-const ServicesSection = dynamic(() =>
-  import("@/components/services-section").then((m) => m.ServicesSection)
-);
-const CvFolderSection = dynamic(() =>
-  import("@/components/cv-folder-section").then((m) => m.CvFolderSection)
-);
-const ProjectsSection = dynamic(() =>
-  import("@/components/projects-section").then((m) => m.ProjectsSection)
-);
-const BlogPreviewSection = dynamic(() =>
-  import("@/components/blog-preview-section").then((m) => m.BlogPreviewSection)
-);
-const CertificatesSection = dynamic(() =>
-  import("@/components/certificates-section").then((m) => m.CertificatesSection)
-);
-const FaqSection = dynamic(() =>
-  import("@/components/faq-section").then((m) => m.FaqSection)
-);
-const ContactForm = dynamic(() =>
-  import("@/components/contact-form").then((m) => m.ContactForm)
 );
 
 const DynamicProfileCardStage = dynamic(
@@ -1003,21 +981,11 @@ export default function Home() {
     <>
       <BackgroundGrid />
       <Header />
-      <Suspense fallback={null}>
-        <PortfolioPillNav />
-      </Suspense>
+      <PortfolioPillNav />
       <ScrollToTop />
       <main className="relative pe-14 min-[480px]:pe-11 md:pe-0 transition-[padding] duration-200">
         <BackgroundStickers />
-        {orderedKeys.map((key) =>
-          key === "hero" ? (
-            renderSection(key)
-          ) : (
-            <Suspense key={key} fallback={null}>
-              {renderSection(key)}
-            </Suspense>
-          )
-        )}
+        {orderedKeys.map((key) => renderSection(key))}
       </main>
       <Footer />
     </>

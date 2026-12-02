@@ -48,6 +48,7 @@ export function AboutPersonaCard() {
   const config = useSiteConfig();
   const { name, aboutPersona } = getPublishedProfile(config, locale);
   const [activeIndex, setActiveIndex] = useState<0 | 1>(0);
+  const [backLoaded, setBackLoaded] = useState(false);
 
   const toCardDisplaySrc = (src: string) => {
     if (src === "/card-front-v2.webp") return "/card-front-lcp.webp";
@@ -79,6 +80,7 @@ export function AboutPersonaCard() {
   const activeCard = cards[activeIndex];
   const toggleCard = () => {
     playSwitchSound();
+    setBackLoaded(true);
     setActiveIndex((prev) => (prev === 0 ? 1 : 0));
   };
 
@@ -91,6 +93,8 @@ export function AboutPersonaCard() {
             type="button"
             data-sound="switch"
             onClick={toggleCard}
+            onPointerEnter={() => setBackLoaded(true)}
+            onFocus={() => setBackLoaded(true)}
             aria-pressed={activeIndex === 1}
             aria-label={
               isEn
@@ -101,6 +105,7 @@ export function AboutPersonaCard() {
           >
             {cards.map((card, index) => {
               const isFront = index === activeIndex;
+              const shouldRenderImg = index === 0 || isFront || backLoaded;
 
               return (
                 <div
@@ -112,16 +117,18 @@ export function AboutPersonaCard() {
                       : "z-10 opacity-90 translate-x-3.5 translate-y-3 rotate-[3.5deg] scale-[0.955] border-black/15 dark:border-white/10 shadow-[0_12px_28px_-12px_rgba(15,23,42,0.28)] dark:shadow-[0_16px_34px_-12px_rgba(0,0,0,0.6)] group-hover:translate-x-5 group-hover:translate-y-3.5 group-hover:rotate-[4.75deg]"
                   }`}
                 >
-                  <Image
-                    src={card.src}
-                    alt={card.alt}
-                    fill
-                    sizes="(max-width: 640px) 146px, 240px"
-                    loading="lazy"
-                    unoptimized={!canUseNextImageOptimizer(card.src)}
-                    draggable={false}
-                    className="object-cover"
-                  />
+                  {shouldRenderImg && (
+                    <Image
+                      src={card.src}
+                      alt={card.alt}
+                      fill
+                      sizes="(max-width: 640px) 146px, 240px"
+                      loading="lazy"
+                      unoptimized={!canUseNextImageOptimizer(card.src)}
+                      draggable={false}
+                      className="object-cover"
+                    />
+                  )}
                   {/* Dim back layer subtly so the front screen holds unambiguous focal hierarchy */}
                   <div
                     className={`pointer-events-none absolute inset-0 bg-slate-950/15 dark:bg-black/25 transition-opacity duration-500 motion-reduce:transition-none ${

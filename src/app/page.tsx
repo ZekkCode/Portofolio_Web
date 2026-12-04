@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import Image from "next/image";
 import { useTranslation } from "react-i18next";
 import "@/lib/i18n";
 import { LanyardStage } from "@/components/lanyard-stage";
@@ -107,41 +106,25 @@ function Header() {
   const config = useSiteConfig();
   const pubProfile = getPublishedProfile(config, locale);
   const brandName = pubProfile.brand && pubProfile.brand !== "ZekkTech" ? pubProfile.brand : "ZakariaMP";
-  const logoUrl =
-    !config.headerLogoUrl || config.headerLogoUrl === "/Profil-Zakaria Mujur Prasetyo.png"
-      ? "/profile.webp"
-      : config.headerLogoUrl;
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white/95 pt-[env(safe-area-inset-top,0px)] dark:border-line dark:bg-[#08090e]/95">
-      <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-5">
+      <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4 sm:px-5">
         <SmoothNavLink
           href="#atas"
-          className="flex items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          className="group inline-flex min-w-0 items-center gap-2 rounded-lg px-2 py-1 -mx-2 whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/70"
         >
-          {logoUrl.startsWith("/") && !logoUrl.startsWith("//") ? (
-            <Image
-              src={logoUrl}
-              alt=""
-              width={32}
-              height={32}
-              sizes="32px"
-              loading="eager"
-              className="size-8 rounded-full object-cover border border-brand/35 shadow-xs"
-            />
-          ) : (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={logoUrl}
-              alt=""
-              width={32}
-              height={32}
-              decoding="async"
-              className="size-8 rounded-full object-cover border border-brand/35 shadow-xs"
-            />
-          )}
-          <span className="font-display text-base font-bold tracking-tight text-ink">
+          <span className="font-display text-[15px] sm:text-base font-bold tracking-tight text-ink">
             {brandName}
+          </span>
+          <span
+            aria-hidden="true"
+            className="text-sm font-normal text-slate-300 dark:text-slate-600 select-none"
+          >
+            |
+          </span>
+          <span className="font-display text-xs sm:text-sm font-medium tracking-tight text-muted transition-colors group-hover:text-ink truncate">
+            Portfolio Website
           </span>
         </SmoothNavLink>
 

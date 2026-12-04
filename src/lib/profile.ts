@@ -152,25 +152,6 @@ export const profile = {
       status: "Mahasiswa Aktif",
       statusEn: "Active Student",
       current: true,
-      focus: [
-        "Algoritma & Pemrograman",
-        "Dasar Pemrograman Web",
-        "Sistem Basis Data",
-        "Jaringan Komputer",
-      ],
-      focusEn: [
-        "Algorithms & Programming",
-        "Web Development Fundamentals",
-        "Database Systems",
-        "Computer Networks",
-      ],
-      projects: [
-        {
-          title: "TOEL — Simulator Ujian TOEFL",
-          desc: "Aplikasi web latihan simulasi TOEFL dengan batasan waktu terisolasi, pemutar audio terproteksi, dan kalkulasi skor otomatis.",
-          repo: "https://github.com/ZekkCode/OnlineTest-TOEFL_DPW",
-        },
-      ],
     },
     {
       id: "smkn1jetis",
@@ -184,22 +165,6 @@ export const profile = {
       status: "Lulus",
       statusEn: "Graduated",
       current: false,
-      focus: [
-        "Desain Grafis (Photoshop & CorelDRAW)",
-        "Produksi & Editing Video (Premiere Pro & Filmora)",
-        "Desain Antarmuka UI/UX Dasar",
-      ],
-      focusEn: [
-        "Graphic Design (Photoshop & CorelDRAW)",
-        "Video Production & Editing (Premiere Pro & Filmora)",
-        "Fundamental UI/UX Design",
-      ],
-      projects: [
-        {
-          title: "Prototipe UI/UX Game Edukasi 'Tebak ASEAN'",
-          desc: "Perancangan user flow dan prototipe interaktif high-fidelity dari awal hingga akhir menggunakan Figma.",
-        },
-      ],
     },
   ],
   projects: [

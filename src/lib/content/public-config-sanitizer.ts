@@ -35,7 +35,18 @@ export function toPublicSiteConfig(config: SiteConfig): SiteConfig {
         void verifiedAt;
         return publicCert;
       }),
-    education: (config.education || []).filter(isPublicItem),
+    education: (config.education || [])
+      .filter(isPublicItem)
+      .map((edu) => {
+        const { focus, focusEn, activities, activitiesEn, projects, website, ...publicEdu } = edu;
+        void focus;
+        void focusEn;
+        void activities;
+        void activitiesEn;
+        void projects;
+        void website;
+        return publicEdu;
+      }),
     experience: (config.experience || []).filter(isPublicItem),
     achievements: (config.achievements || []).filter(isPublicItem),
     services: (config.services || []).filter(isPublicItem),

@@ -26,6 +26,7 @@ import {
 } from "@/lib/content/local-cms-store";
 
 const PUBLISHED_CACHE_HEADER = "public, max-age=0, must-revalidate";
+const PUBLISHED_CDN_CACHE_HEADER = "public, s-maxage=60, stale-while-revalidate=600";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -152,37 +153,10 @@ export async function GET(request: Request) {
   }
 
   try {
-    const supabase = getServiceRoleClient() || getSupabaseClient();
-    if (!supabase) {
-      return NextResponse.json({ configured: false, config: null });
-    }
-
-    const { data: initialData, error } = await supabase
-      .from("site_config")
-      .select("config, updated_at")
-      .eq("id", "current")
-      .maybeSingle();
-
-    let data = initialData;
-    if (!error && (!data || !data.config)) {
-      const { data: mainData, error: mainErr } = await supabase
-        .from("site_config")
-        .select("config, updated_at")
-        .eq("id", "main")
-        .maybeSingle();
-      if (!mainErr && mainData?.config) {
-        data = mainData;
-      }
-    }
-
-    if (error) {
-      return NextResponse.json(
-        { configured: true, error: "Gagal membaca konfigurasi database", config: null },
-        { status: 500 }
-      );
-    }
-
-    if (!data || !data.config) {
+    // Public callers use the warm SWR memory cache (0ms warm) instead of hitting Supabase on every request.
+    // Authenticated admins bypass cache to always inspect exact latest database state.
+    const publishedMeta = await fetchPublishedContentWithMeta({ bypassCache: isAdminViewer });
+    if (publishedMeta.provider === "default") {
       const etag = '"no-cloud-config"';
       return NextResponse.json(
         {
@@ -196,27 +170,39 @@ export async function GET(request: Request) {
       );
     }
 
-    const normalized = normalizeConfig(data.config as Partial<SiteConfig>);
+    const normalized = publishedMeta.config;
     const outputConfig = isAdminViewer ? normalized : toPublicSiteConfig(normalized);
-    const etag = `"${Buffer.from(`${data.updated_at || "initial"}:${isAdminViewer ? "adm" : "pub"}`).toString("base64")}"`;
+    const etag = `"${Buffer.from(`${publishedMeta.updatedAt || "initial"}:${isAdminViewer ? "adm" : "pub"}`).toString("base64")}"`;
     const ifNoneMatch = request.headers.get("if-none-match");
+    const responseHeaders: Record<string, string> = {
+      ETag: etag,
+      "Cache-Control": responseCacheHeader,
+      Vary: "Cookie",
+      ...(!isAdminViewer
+        ? {
+            "CDN-Cache-Control": PUBLISHED_CDN_CACHE_HEADER,
+            "Vercel-CDN-Cache-Control": PUBLISHED_CDN_CACHE_HEADER,
+          }
+        : {}),
+    };
+
     if (!isAdminViewer && ifNoneMatch && (ifNoneMatch === etag || ifNoneMatch === `W/${etag}`)) {
       return new NextResponse(null, {
         status: 304,
-        headers: { ETag: etag, "Cache-Control": responseCacheHeader, Vary: "Cookie" },
+        headers: responseHeaders,
       });
     }
 
     return NextResponse.json(
       {
         configured: true,
-        provider: "supabase",
+        provider: publishedMeta.provider,
         mode: "published",
         config: outputConfig,
-        updatedAt: data.updated_at,
+        updatedAt: publishedMeta.updatedAt,
       },
       {
-        headers: { ETag: etag, "Cache-Control": responseCacheHeader, Vary: "Cookie" },
+        headers: responseHeaders,
       }
     );
   } catch {

@@ -10,12 +10,6 @@ import { getPublishedEducation, getPublishedSectionMeta } from "@/lib/content/se
 import {
   MapPin,
   Calendar,
-  BookOpen,
-  FolderGit2,
-  ArrowUpRight,
-  ChevronDown,
-  ExternalLink,
-  Award,
 } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -95,7 +89,6 @@ export function AcademicJourneySection() {
   // Track state
   const [activeIndex, setActiveIndex] = useState(0);
   const activeIndexRef = useRef(0);
-  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(() => {
     if (typeof window === "undefined") return false;
     return Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
@@ -212,10 +205,6 @@ export function AcademicJourneySection() {
     },
     [items, commitActiveIndex]
   );
-
-  const toggleExpand = useCallback((id: string) => {
-    setExpanded((prev) => ({ ...prev, [id]: !prev[id] }));
-  }, []);
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
@@ -402,12 +391,7 @@ export function AcademicJourneySection() {
       >
         {items.map((edu, idx) => {
           const isActive = idx === activeIndex;
-          const isExpanded = Boolean(expanded[edu.id]);
           const logos = resolveAcademicLogos(edu);
-          const focusList =
-            currentLang === "en" && edu.focusEn && edu.focusEn.length > 0
-              ? edu.focusEn
-              : edu.focus || [];
           const statusLabel =
             currentLang === "en" && edu.statusEn ? edu.statusEn : edu.status;
           const logoScale = prefersReducedMotion
@@ -516,160 +500,9 @@ export function AcademicJourneySection() {
 
               {/* Brief Description */}
               {edu.desc && (
-                <p className="mt-3 text-xs leading-relaxed text-body line-clamp-3">
+                <p className="mt-3 text-xs sm:text-[13px] leading-relaxed text-body">
                   {edu.desc}
                 </p>
-              )}
-
-              {/* Collapsible Disclosure Button */}
-              <button
-                type="button"
-                onClick={() => toggleExpand(edu.id)}
-                aria-expanded={isExpanded}
-                aria-controls={`disclosure-${edu.id}`}
-                className="mt-4 flex w-full items-center justify-between py-1 text-xs font-semibold text-brand dark:text-blue-400 hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand rounded"
-              >
-                <span>
-                  {isExpanded
-                    ? currentLang === "en"
-                      ? "Hide Details"
-                      : "Sembunyikan Rincian"
-                    : currentLang === "en"
-                    ? "View Details & Projects"
-                    : "Lihat Detail & Proyek"}
-                </span>
-                <ChevronDown
-                  className={`size-3.5 transition-transform duration-200 ${
-                    isExpanded ? "rotate-180" : ""
-                  }`}
-                />
-              </button>
-
-              {/* Collapsible Details Content */}
-              {isExpanded && (
-                <div
-                  id={`disclosure-${edu.id}`}
-                  className="mt-3 pt-3 border-t border-line/50 space-y-3.5 text-xs"
-                >
-                  {/* Study Focus */}
-                  {focusList.length > 0 && (
-                    <div>
-                      <div className="flex items-center gap-1.5 font-semibold text-ink mb-1.5">
-                        <BookOpen className="size-3.5 text-brand" />
-                        <span>
-                          {currentLang === "en"
-                            ? "Core Study Focus"
-                            : "Fokus Studi & Keilmuan"}
-                        </span>
-                      </div>
-                      <div className="flex flex-wrap gap-1.5">
-                        {focusList.map((tag) => (
-                          <span
-                            key={tag}
-                            className="rounded-md border border-line/70 bg-surface/80 px-2 py-0.5 text-[11px] font-medium text-body dark:border-line/40 dark:bg-slate-800/80"
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Activities / Organizations */}
-                  {edu.activities && edu.activities.length > 0 && (
-                    <div>
-                      <div className="flex items-center gap-1.5 font-semibold text-ink mb-1.5">
-                        <Award className="size-3.5 text-brand" />
-                        <span>
-                          {currentLang === "en"
-                            ? "Activities & Organizations"
-                            : "Aktivitas & Organisasi Kampus/Sekolah"}
-                        </span>
-                      </div>
-                      <ul className="space-y-1 text-[11px] text-body list-disc pl-4">
-                        {edu.activities.map((act) => (
-                          <li key={act}>{act}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-
-                  {/* Academic Projects */}
-                  {edu.projects && edu.projects.length > 0 && (
-                    <div>
-                      <div className="flex items-center gap-1.5 font-semibold text-ink mb-2">
-                        <FolderGit2 className="size-3.5 text-brand" />
-                        <span>
-                          {currentLang === "en"
-                            ? "Academic Projects"
-                            : "Proyek & Riset Terkait"}
-                        </span>
-                      </div>
-                      <div className="divide-y divide-line/50 dark:divide-line/30">
-                        {edu.projects.map((proj) => (
-                          <div
-                            key={proj.title}
-                            className="py-2 first:pt-0 last:pb-0"
-                          >
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="font-semibold text-ink truncate">
-                                {proj.title}
-                              </span>
-                              <div className="flex items-center gap-2 shrink-0">
-                                {proj.url && (
-                                  <a
-                                    href={proj.url}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-1 text-[11px] font-medium text-brand hover:underline"
-                                  >
-                                    <span>{currentLang === "en" ? "Live" : "Tautan"}</span>
-                                    <ArrowUpRight className="size-3" />
-                                  </a>
-                                )}
-                                {proj.repo && (
-                                  <a
-                                    href={proj.repo}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-1 text-[11px] font-medium text-brand hover:underline"
-                                  >
-                                    <span>Repo</span>
-                                    <ArrowUpRight className="size-3" />
-                                  </a>
-                                )}
-                              </div>
-                            </div>
-                            {proj.desc && (
-                              <p className="mt-0.5 text-[11px] text-body leading-relaxed">
-                                {proj.desc}
-                              </p>
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Official Website */}
-                  {edu.website && (
-                    <div className="pt-1">
-                      <a
-                        href={edu.website}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline"
-                      >
-                        <ExternalLink className="size-3.5" />
-                        <span>
-                          {currentLang === "en"
-                            ? "Visit Institution Website"
-                            : "Kunjungi Situs Resmi"}
-                        </span>
-                      </a>
-                    </div>
-                  )}
-                </div>
               )}
             </div>
           );

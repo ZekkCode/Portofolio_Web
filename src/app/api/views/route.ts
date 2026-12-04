@@ -19,7 +19,10 @@ const MAX_MEMORY_VISITS = 5000;
 
 const isVerifiedSource = Boolean(process.env.VERIFIED_PAGE_VIEWS === "true");
 
+const VIEWS_MEMORY_TTL_MS = 60 * 1000;
 let cachedCount: number | null = null;
+let cachedCountAt = 0;
+let inflightViewsFetch: Promise<{ count: number; isVerified: boolean }> | null = null;
 const memoryVisits = new Map<string, number>();
 
 function extractClientInfo(request: Request): { ip: string; userAgent: string; hash: string } {
@@ -34,58 +37,87 @@ function extractClientInfo(request: Request): { ip: string; userAgent: string; h
   return { ip, userAgent, hash };
 }
 
-async function getStoredViews(): Promise<{ count: number; isVerified: boolean }> {
-  if (isSupabaseConfigured()) {
-    try {
-      const supabase = getServiceRoleClient() || getSupabaseClient();
-      if (supabase) {
-        const { data, error } = await supabase
-          .from("page_views")
-          .select("count")
-          .eq("id", "portfolio")
-          .maybeSingle();
+async function getStoredViews(options?: { bypassCache?: boolean }): Promise<{ count: number; isVerified: boolean }> {
+  const now = Date.now();
+  if (!options?.bypassCache && cachedCount !== null && now - cachedCountAt < VIEWS_MEMORY_TTL_MS) {
+    return { count: cachedCount, isVerified: isVerifiedSource };
+  }
 
-        if (!error && data && typeof data.count === "number") {
-          cachedCount = Number(data.count);
-          return { count: cachedCount, isVerified: isVerifiedSource };
-        }
+  const fetchFresh = async (): Promise<{ count: number; isVerified: boolean }> => {
+    if (isSupabaseConfigured()) {
+      try {
+        const supabase = getServiceRoleClient() || getSupabaseClient();
+        if (supabase) {
+          const { data, error } = await supabase
+            .from("page_views")
+            .select("count")
+            .eq("id", "portfolio")
+            .maybeSingle();
 
-        if (!error && !data) {
-          const service = getServiceRoleClient();
-          if (service) {
-            const { data: seededCount } = await service.rpc("increment_page_view", {
-              page_id: "portfolio",
-              default_seed: INITIAL_SEED - 1,
-            });
-            if (typeof seededCount === "number") {
-              cachedCount = Number(seededCount);
-              return { count: cachedCount, isVerified: isVerifiedSource };
-            }
+          if (!error && data && typeof data.count === "number") {
+            cachedCount = Number(data.count);
+            cachedCountAt = Date.now();
+            return { count: cachedCount, isVerified: isVerifiedSource };
           }
-          cachedCount = INITIAL_SEED;
-          return { count: INITIAL_SEED, isVerified: isVerifiedSource };
+
+          if (!error && !data) {
+            const service = getServiceRoleClient();
+            if (service) {
+              const { data: seededCount } = await service.rpc("increment_page_view", {
+                page_id: "portfolio",
+                default_seed: INITIAL_SEED - 1,
+              });
+              if (typeof seededCount === "number") {
+                cachedCount = Number(seededCount);
+                cachedCountAt = Date.now();
+                return { count: cachedCount, isVerified: isVerifiedSource };
+              }
+            }
+            cachedCount = INITIAL_SEED;
+            cachedCountAt = Date.now();
+            return { count: INITIAL_SEED, isVerified: isVerifiedSource };
+          }
         }
+      } catch {
+        // Fallback ke cache memori / berkas lokal tanpa mereset counter cloud
+      }
+    }
+
+    if (cachedCount !== null) return { count: cachedCount, isVerified: false };
+
+    try {
+      if (existsSync(DATA_FILE)) {
+        const raw = readFileSync(DATA_FILE, "utf-8");
+        const parsed = JSON.parse(raw) as Partial<ViewsData>;
+        cachedCount = typeof parsed.count === "number" ? parsed.count : INITIAL_SEED;
+        cachedCountAt = Date.now();
+        return { count: cachedCount, isVerified: false };
       }
     } catch {
-      // Fallback ke cache memori / berkas lokal tanpa mereset counter cloud
+      // fallback
     }
+
+    cachedCount = INITIAL_SEED;
+    cachedCountAt = Date.now();
+    return { count: cachedCount, isVerified: false };
+  };
+
+  // Stale-While-Revalidate: serve cached view count immediately while refreshing asynchronously
+  if (!options?.bypassCache && cachedCount !== null) {
+    if (!inflightViewsFetch) {
+      inflightViewsFetch = fetchFresh().finally(() => {
+        inflightViewsFetch = null;
+      });
+      void inflightViewsFetch.catch(() => {});
+    }
+    return { count: cachedCount, isVerified: isVerifiedSource };
   }
 
-  if (cachedCount !== null) return { count: cachedCount, isVerified: false };
-
-  try {
-    if (existsSync(DATA_FILE)) {
-      const raw = readFileSync(DATA_FILE, "utf-8");
-      const parsed = JSON.parse(raw) as Partial<ViewsData>;
-      cachedCount = typeof parsed.count === "number" ? parsed.count : INITIAL_SEED;
-      return { count: cachedCount, isVerified: false };
-    }
-  } catch {
-    // fallback
-  }
-
-  cachedCount = INITIAL_SEED;
-  return { count: cachedCount, isVerified: false };
+  if (inflightViewsFetch) return inflightViewsFetch;
+  inflightViewsFetch = fetchFresh().finally(() => {
+    inflightViewsFetch = null;
+  });
+  return inflightViewsFetch;
 }
 
 function saveLocalViewsOnly(count: number, newVisitKey?: string, timestamp?: number) {
@@ -150,7 +182,7 @@ export async function GET() {
     { views: count, isVerified },
     {
       headers: {
-        "Cache-Control": "public, s-maxage=10, stale-while-revalidate=59",
+        "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
       },
     }
   );

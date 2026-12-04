@@ -134,19 +134,14 @@ export function TabJourney({
       endYear: undefined,
       current: true,
       location: "Kota, Negara",
-      website: "",
       logo: "",
+      programLogo: "",
       status: "Mahasiswa Aktif",
       statusEn: "Active Student",
-      desc: "Penjelasan fokus pembelajaran, riset, dan kontribusi...",
-      descEn: "Overview of academic focus, coursework, and projects...",
-      focus: ["Software Engineering", "UI/UX Design"],
-      focusEn: ["Software Engineering", "UI/UX Design"],
-      activities: [],
-      activitiesEn: [],
+      desc: "Ringkasan singkat latar belakang studi dan bidang keilmuan...",
+      descEn: "Brief overview of academic background and field of study...",
       timelineYear: curYear,
       showInTimeline: true,
-      projects: [],
       published: true,
       visible: true,
       sortOrder: educationList.length + 1,
@@ -195,37 +190,6 @@ export function TabJourney({
       education: reorderItemsWithSortOrder(educationList, idx, targetIdx),
     });
     setStatus("Urutan riwayat pendidikan diubah");
-  };
-
-  const addEduProject = (eduId: string) => {
-    const target = educationList.find((e) => e.id === eduId);
-    if (!target) return;
-    updateEducation(eduId, {
-      projects: [
-        ...(target.projects || []),
-        { title: "Proyek / Riset Baru", desc: "Ringkasan proyek atau studi...", descEn: "", repo: "", url: "" },
-      ],
-    });
-  };
-
-  const updateEduProject = (
-    eduId: string,
-    projIdx: number,
-    updates: Partial<NonNullable<EducationItem["projects"]>[number]>
-  ) => {
-    const target = educationList.find((e) => e.id === eduId);
-    if (!target) return;
-    const nextProjects = [...(target.projects || [])];
-    nextProjects[projIdx] = { ...nextProjects[projIdx], ...updates };
-    updateEducation(eduId, { projects: nextProjects });
-  };
-
-  const deleteEduProject = (eduId: string, projIdx: number) => {
-    const target = educationList.find((e) => e.id === eduId);
-    if (!target) return;
-    updateEducation(eduId, {
-      projects: (target.projects || []).filter((_, i) => i !== projIdx),
-    });
   };
 
   const eduDrag = useDragReorder(educationList, (reordered) => {
@@ -593,17 +557,6 @@ export function TabJourney({
                       </div>
 
                       <div>
-                        <label className="block text-xs font-semibold text-ink">Website Institusi (URL)</label>
-                        <input
-                          type="url"
-                          value={edu.website || ""}
-                          onChange={(e) => updateEducation(edu.id, { website: e.target.value })}
-                          className={`mt-1.5 ${inputClass}`}
-                          placeholder="https://..."
-                        />
-                      </div>
-
-                      <div>
                         <label className="block text-xs font-semibold text-ink">Jenjang / Gelar (ID)</label>
                         <input
                           type="text"
@@ -752,7 +705,7 @@ export function TabJourney({
                         </label>
                       </div>
 
-                      <div className="sm:col-span-2 lg:col-span-3">
+                      <div className="sm:col-span-2 lg:col-span-3 grid gap-4 sm:grid-cols-2">
                         <MediaFieldControl
                           label="Logo Institusi (WebP / PNG / SVG)"
                           value={edu.logo || ""}
@@ -763,7 +716,20 @@ export function TabJourney({
                           uploadingImage={uploadingImage}
                           config={config}
                           accept="image/webp,image/png,image/jpeg,image/svg+xml"
-                          placeholder="/icons/... atau URL R2"
+                          placeholder="/images/academic/..."
+                          previewShape="square"
+                        />
+                        <MediaFieldControl
+                          label="Logo Prodi / Jurusan (WebP / PNG / SVG)"
+                          value={edu.programLogo || ""}
+                          onChange={(url) => updateEducation(edu.id, { programLogo: url })}
+                          folder="education"
+                          fieldKey={`edu-program-logo-${edu.id}`}
+                          uploadAndSet={uploadAndSet}
+                          uploadingImage={uploadingImage}
+                          config={config}
+                          accept="image/webp,image/png,image/jpeg,image/svg+xml"
+                          placeholder="/images/academic/..."
                           previewShape="square"
                         />
                       </div>
@@ -788,151 +754,6 @@ export function TabJourney({
                         />
                       </div>
 
-                      <div>
-                        <label className="block text-xs font-semibold text-ink">Fokus Studi (ID, pisah koma)</label>
-                        <input
-                          type="text"
-                          value={(edu.focus || []).join(", ")}
-                          onChange={(e) =>
-                            updateEducation(edu.id, {
-                              focus: e.target.value
-                                .split(",")
-                                .map((s) => s.trim())
-                                .filter(Boolean),
-                            })
-                          }
-                          className={`mt-1.5 ${inputClass}`}
-                          placeholder="Rekayasa Perangkat Lunak, UI/UX"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-semibold text-ink">Study Focus (EN, comma-separated)</label>
-                        <input
-                          type="text"
-                          value={(edu.focusEn || []).join(", ")}
-                          onChange={(e) =>
-                            updateEducation(edu.id, {
-                              focusEn: e.target.value
-                                .split(",")
-                                .map((s) => s.trim())
-                                .filter(Boolean),
-                            })
-                          }
-                          className={`mt-1.5 ${inputClass}`}
-                          placeholder="Software Engineering, HCI"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-semibold text-ink">Aktivitas / Organisasi Kampus (ID, per baris)</label>
-                        <textarea
-                          rows={2}
-                          value={(edu.activities || []).join("\n")}
-                          onChange={(e) =>
-                            updateEducation(edu.id, {
-                              activities: e.target.value
-                                .split("\n")
-                                .map((s) => s.trim())
-                                .filter(Boolean),
-                            })
-                          }
-                          className={`mt-1.5 ${inputClass}`}
-                          placeholder="Satu aktivitas per baris"
-                        />
-                      </div>
-
-                      <div className="sm:col-span-2 lg:col-span-3">
-                        <label className="block text-xs font-semibold text-ink">Activities (EN, per line)</label>
-                        <textarea
-                          rows={2}
-                          value={(edu.activitiesEn || []).join("\n")}
-                          onChange={(e) =>
-                            updateEducation(edu.id, {
-                              activitiesEn: e.target.value
-                                .split("\n")
-                                .map((s) => s.trim())
-                                .filter(Boolean),
-                            })
-                          }
-                          className={`mt-1.5 ${inputClass}`}
-                          placeholder="One activity per line"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Related Academic Projects */}
-                    <div className="mt-5 border-t border-line pt-4 dark:border-line/40">
-                      <div className="flex items-center justify-between mb-3">
-                        <span className="text-xs font-bold uppercase tracking-wider text-muted">
-                          Proyek / Riset Akademik Terkait ({edu.projects?.length || 0})
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => addEduProject(edu.id)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-line px-2.5 py-1 text-[11px] font-semibold text-ink hover:bg-surface dark:border-line/40"
-                        >
-                          <Plus className="size-3" />
-                          <span>Tambah Proyek Akademik</span>
-                        </button>
-                      </div>
-
-                      <div className="grid gap-3 md:grid-cols-2">
-                        {(edu.projects || []).map((proj, pIdx) => (
-                          <div
-                            key={pIdx}
-                            className="rounded-xl border border-line bg-surface/50 p-3 dark:border-line/30 dark:bg-slate-900/40"
-                          >
-                            <div className="flex items-center justify-between gap-2 mb-2">
-                              <input
-                                type="text"
-                                value={proj.title}
-                                onChange={(e) => updateEduProject(edu.id, pIdx, { title: e.target.value })}
-                                className="flex-1 bg-transparent text-xs font-bold text-ink border-b border-dashed border-line focus:outline-none focus:border-brand"
-                                placeholder="Judul proyek"
-                              />
-                              <button
-                                type="button"
-                                onClick={() => deleteEduProject(edu.id, pIdx)}
-                                className="text-muted hover:text-red-500"
-                                title="Hapus proyek akademik"
-                              >
-                                <Trash2 className="size-3.5" />
-                              </button>
-                            </div>
-                            <textarea
-                              rows={2}
-                              value={proj.desc}
-                              onChange={(e) => updateEduProject(edu.id, pIdx, { desc: e.target.value })}
-                              className="w-full rounded-lg border border-line bg-white px-2.5 py-1.5 text-[11px] text-body dark:border-line/30 dark:bg-slate-950"
-                              placeholder="Deskripsi (ID)"
-                            />
-                            <input
-                              type="text"
-                              value={proj.descEn || ""}
-                              onChange={(e) => updateEduProject(edu.id, pIdx, { descEn: e.target.value })}
-                              className="mt-1.5 w-full rounded-lg border border-line bg-white px-2.5 py-1 text-[11px] text-body dark:border-line/30 dark:bg-slate-950"
-                              placeholder="Description (EN)"
-                            />
-                            <div className="mt-1.5 grid grid-cols-2 gap-1.5">
-                              <input
-                                type="text"
-                                value={proj.repo || ""}
-                                onChange={(e) => updateEduProject(edu.id, pIdx, { repo: e.target.value })}
-                                className="w-full rounded-lg border border-line bg-white px-2 py-1 text-[11px] text-muted dark:border-line/30 dark:bg-slate-950"
-                                placeholder="Repo: owner/repo atau URL"
-                              />
-                              <input
-                                type="url"
-                                value={proj.url || ""}
-                                onChange={(e) => updateEduProject(edu.id, pIdx, { url: e.target.value })}
-                                className="w-full rounded-lg border border-line bg-white px-2 py-1 text-[11px] text-muted dark:border-line/30 dark:bg-slate-950"
-                                placeholder="URL Demo / Paper"
-                              />
-                            </div>
-                          </div>
-                        ))}
-                      </div>
                     </div>
                   </div>
                 );

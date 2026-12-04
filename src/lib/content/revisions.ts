@@ -24,7 +24,7 @@ export type {
 };
 
 export const REVISIONS_INDEX_ID = "revisions_index";
-export const MAX_REVISIONS = 25;
+export const MAX_REVISIONS = 8;
 export const CURRENT_CONFIG_SCHEMA_VERSION = 2;
 
 export type RevisionProvider = "local-store" | "supabase";

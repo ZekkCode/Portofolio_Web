@@ -199,7 +199,9 @@ export const getServerUpdatedAt = (): string | undefined => {
 export const syncCloudConfig = async (force = false) => {
   if (typeof window === "undefined") return;
   const now = Date.now();
-  if (!force && now - lastSyncCheck < 4000) return;
+  const isAdminRoute = window.location.pathname.startsWith("/admin");
+  const minIntervalMs = isAdminRoute ? 4000 : 60000;
+  if (!force && now - lastSyncCheck < minIntervalMs) return;
   lastSyncCheck = now;
 
   try {

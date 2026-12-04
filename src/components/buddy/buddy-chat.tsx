@@ -147,24 +147,31 @@ export function BuddyChat({
     }
   }, [isLoading, isEn]);
 
-  // Independent message scrolling: scroll only the chat thread container, NEVER window.scrollIntoView
+  // Bulletproof isolated chat auto-scroll: sets scrollTop directly (never cancelled by
+  // concurrent Lenis page smooth scrolling or queued microtask replies).
+  const scrollChatToBottom = useCallback(() => {
+    const snap = () => {
+      const el = messagesContainerRef.current;
+      if (!el) return;
+      el.scrollTop = el.scrollHeight;
+    };
+    snap();
+    requestAnimationFrame(() => {
+      snap();
+      requestAnimationFrame(snap);
+    });
+  }, []);
+
   useEffect(() => {
     if (!isOpen) return;
-
-    const container = messagesContainerRef.current;
-    if (!container) return;
-
-    // Auto-scroll only when user is already near bottom to avoid disrupting older reading
-    const isNearBottom =
-      container.scrollHeight - container.scrollTop - container.clientHeight < 90;
-
-    if (isNearBottom || messages.length <= 2) {
-      container.scrollTo({
-        top: container.scrollHeight,
-        behavior: "smooth",
-      });
-    }
-  }, [messages, isOpen, isLoading]);
+    scrollChatToBottom();
+    const t1 = setTimeout(scrollChatToBottom, 80);
+    const t2 = setTimeout(scrollChatToBottom, 220);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
+  }, [messages, isOpen, isLoading, actionLink, quickReplies, scrollChatToBottom]);
 
   // Handle closing with focus restoration to companion trigger button
   const handleClose = useCallback(() => {
@@ -243,7 +250,9 @@ export function BuddyChat({
     ]);
 
     setInput("");
+    scrollChatToBottom();
     await onSendMessage(trimmed);
+    scrollChatToBottom();
 
     // Keep focus inside input after sending on desktop
     if (deviceMode === "desktop") {
@@ -268,7 +277,9 @@ export function BuddyChat({
       },
     ]);
 
+    scrollChatToBottom();
     await onSendMessage(action.query);
+    scrollChatToBottom();
   };
 
   const handleDynamicReply = async (text: string) => {
@@ -296,7 +307,9 @@ export function BuddyChat({
       },
     ]);
 
+    scrollChatToBottom();
     await onSendMessage(text);
+    scrollChatToBottom();
   };
 
   const handleLinkClick = (target: string) => {
@@ -388,10 +401,10 @@ export function BuddyChat({
         {/* Message Thread (Isolated Scroll Container) */}
         <div
           ref={messagesContainerRef}
-          tabIndex={0}
+          data-lenis-prevent
           role="region"
           aria-label={isEn ? "Chat messages history" : "Riwayat pesan chat"}
-          className="overflow-y-auto px-3.5 py-3 space-y-2.5 text-xs max-h-[185px] transition-all focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand/40"
+          className="overflow-y-auto overscroll-contain px-3.5 py-3 space-y-2.5 text-xs max-h-[185px]"
         >
           {messages.map((msg) => (
             <div

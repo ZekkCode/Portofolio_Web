@@ -150,7 +150,7 @@ export function ProjectTiltedCard({
           )}
         </div>
 
-        {/* Screenshot Thumbnail */}
+        {/* Screenshot Thumbnail with embedded Pratinjau pill */}
         {project.image && (
           <div ref={mediaRef} className={compact ? "mt-2.5" : "mt-3.5"}>
             <button
@@ -170,6 +170,18 @@ export function ProjectTiltedCard({
                   decoding="async"
                   className="size-full object-cover transition-transform duration-300 group-hover/preview:scale-105"
                 />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/35 via-transparent to-transparent opacity-60 transition-opacity duration-200 group-hover/preview:opacity-90"
+                />
+                <span
+                  className={`pointer-events-none absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-lg border border-white/20 bg-slate-950/75 font-semibold text-white shadow-sm backdrop-blur-sm transition-colors duration-200 group-hover/preview:border-brand group-hover/preview:bg-brand ${
+                    compact ? "px-2 py-1 text-[10px]" : "px-2.5 py-1 text-xs"
+                  }`}
+                >
+                  <Eye className={compact ? "size-3" : "size-3.5"} />
+                  <span>{t("projects.previewBtn")}</span>
+                </span>
               </div>
             </button>
           </div>
@@ -245,68 +257,81 @@ export function ProjectTiltedCard({
 
         {compact ? (
           <div className="flex items-center justify-between gap-2">
-            <button
-              type="button"
-              onClick={() => onPreview(project)}
-              className="inline-flex min-h-[34px] items-center gap-1.5 text-xs font-semibold text-ink transition-colors hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded dark:text-slate-200 dark:hover:text-blue-400"
+            <Link
+              href={`/projects/${project.slug || project.id}`}
+              aria-label={isEn ? `Details for ${project.title}` : `Detail proyek ${project.title}`}
+              className="inline-flex min-h-[32px] items-center gap-1 text-xs font-semibold text-brand transition-colors hover:text-brand-ink hover:underline dark:text-blue-400 dark:hover:text-blue-300"
             >
-              <Eye className="size-3.5" />
-              <span>{t("projects.previewBtn")}</span>
-            </button>
+              <span>{isEn ? "Details" : "Detail"}</span>
+              <ArrowUpRight className="size-3" />
+            </Link>
 
-            <div className="flex items-center gap-2.5">
-              <Link
-                href={`/projects/${project.slug || project.id}`}
-                aria-label={isEn ? `Details for ${project.title}` : `Detail proyek ${project.title}`}
-                className="inline-flex min-h-[34px] items-center gap-1 text-xs font-semibold text-brand transition-colors hover:text-brand-ink hover:underline dark:text-blue-400 dark:hover:text-blue-300"
+            {!project.image ? (
+              <button
+                type="button"
+                onClick={() => onPreview(project)}
+                className="inline-flex min-h-[32px] items-center gap-1 text-xs font-semibold text-muted transition-colors hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded"
               >
-                <span>{isEn ? "Details" : "Detail"}</span>
-                <ArrowUpRight className="size-3" />
-              </Link>
-            </div>
+                <Eye className="size-3.5" />
+                <span>{t("projects.previewBtn")}</span>
+              </button>
+            ) : project.repo ? (
+              <a
+                href={project.repo}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-[32px] items-center gap-1 text-[11px] font-medium text-muted transition-colors hover:text-ink dark:hover:text-white"
+              >
+                <span>Repo</span>
+                <ArrowRight className="size-3" />
+              </a>
+            ) : null}
           </div>
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <button
-              type="button"
-              onClick={() => onPreview(project)}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-line/80 bg-transparent px-4 py-2 text-xs sm:text-sm font-semibold text-body transition-colors duration-150 hover:bg-brand/5 hover:border-brand/40 hover:text-brand active:scale-[0.98] motion-reduce:transform-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 dark:border-line/60 dark:text-slate-300 dark:hover:bg-brand/10 dark:hover:border-brand/50 dark:hover:text-blue-400"
-            >
-              <span>{t("projects.previewBtn")}</span>
-              <ArrowUpRight className="size-3.5" />
-            </button>
-
             <div className="flex items-center gap-3">
               <Link
                 href={`/projects/${project.slug || project.id}`}
                 aria-label={isEn ? `Details for ${project.title}` : `Detail proyek ${project.title}`}
-                className="inline-flex min-h-[44px] items-center gap-1 text-xs font-semibold text-muted hover:text-brand transition-colors"
+                className="inline-flex min-h-[40px] items-center gap-1 text-xs sm:text-sm font-semibold text-ink hover:text-brand transition-colors dark:text-slate-200 dark:hover:text-blue-400"
               >
                 <span>{isEn ? "Details" : "Detail"}</span>
+                <ArrowUpRight className="size-3.5" />
               </Link>
+              {!project.image && (
+                <button
+                  type="button"
+                  onClick={() => onPreview(project)}
+                  className="inline-flex min-h-[40px] items-center gap-1 text-xs font-semibold text-muted hover:text-brand transition-colors"
+                >
+                  <Eye className="size-3.5" />
+                  <span>{t("projects.previewBtn")}</span>
+                </button>
+              )}
               {project.caseStudyUrl && (
                 <a
                   href={project.caseStudyUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex min-h-[44px] items-center gap-1 text-xs font-semibold text-muted hover:text-brand transition-colors"
+                  className="inline-flex min-h-[40px] items-center gap-1 text-xs font-semibold text-muted hover:text-brand transition-colors"
                 >
                   <BookOpen className="size-3.5" />
                   <span>{isEn ? "Case Study" : "Studi Kasus"}</span>
                 </a>
               )}
-              {project.repo && (
-                <a
-                  href={project.repo}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex min-h-[44px] items-center gap-1.5 text-xs sm:text-sm font-semibold text-brand transition-colors duration-150 hover:text-brand-ink hover:underline active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded dark:text-blue-400 dark:hover:text-blue-300"
-                >
-                  <span>{t("projects.viewRepo")}</span>
-                  <ArrowRight className="size-3.5" />
-                </a>
-              )}
             </div>
+
+            {project.repo && (
+              <a
+                href={project.repo}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-[40px] items-center gap-1.5 text-xs sm:text-sm font-semibold text-brand transition-colors duration-150 hover:text-brand-ink hover:underline active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded dark:text-blue-400 dark:hover:text-blue-300"
+              >
+                <span>{t("projects.viewRepo")}</span>
+                <ArrowRight className="size-3.5" />
+              </a>
+            )}
           </div>
         )}
       </div>

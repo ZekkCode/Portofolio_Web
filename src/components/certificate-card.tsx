@@ -130,12 +130,18 @@ export function CertificateCard({ cert, onPreview, isEn = false }: CertificateCa
                 className="h-full w-full object-cover object-top transition-transform duration-300 group-hover/thumb:scale-105"
                 loading="lazy"
               />
-              <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 backdrop-blur-[1px] transition-opacity duration-200 group-hover/thumb:opacity-100">
-                <span className="inline-flex items-center gap-1.5 rounded-lg bg-black/80 px-2.5 py-1 text-xs font-semibold text-white shadow-md">
-                  <Eye className="size-3.5" />
-                  <span>{isEn ? "Preview" : "Pratinjau"}</span>
-                </span>
-              </div>
+              {canPreviewInline && (
+                <>
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/35 via-transparent to-transparent opacity-60 transition-opacity duration-200 group-hover/thumb:opacity-90"
+                  />
+                  <span className="pointer-events-none absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-lg border border-white/20 bg-slate-950/75 px-2 py-1 text-[10px] font-semibold text-white shadow-sm backdrop-blur-sm transition-colors duration-200 group-hover/thumb:border-brand group-hover/thumb:bg-brand">
+                    <Eye className="size-3" />
+                    <span>{isEn ? "Preview" : "Pratinjau"}</span>
+                  </span>
+                </>
+              )}
             </>
           ) : (
             <div className="relative flex h-full w-full flex-col items-center justify-center p-3 text-center transition-colors group-hover/thumb:bg-slate-200/50 dark:group-hover/thumb:bg-slate-800/40">
@@ -152,12 +158,10 @@ export function CertificateCard({ cert, onPreview, isEn = false }: CertificateCa
                 </span>
               </div>
               {canPreviewInline && (
-                <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 backdrop-blur-[1px] transition-opacity duration-200 group-hover/thumb:opacity-100">
-                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-black/80 px-2.5 py-1 text-xs font-semibold text-white shadow-md">
-                    <Eye className="size-3.5" />
-                    <span>{isEn ? "Preview" : "Pratinjau"}</span>
-                  </span>
-                </div>
+                <span className="pointer-events-none absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-lg border border-white/20 bg-slate-950/75 px-2 py-1 text-[10px] font-semibold text-white shadow-sm backdrop-blur-sm transition-colors duration-200 group-hover/thumb:border-brand group-hover/thumb:bg-brand">
+                  <Eye className="size-3" />
+                  <span>{isEn ? "Preview" : "Pratinjau"}</span>
+                </span>
               )}
             </div>
           )}
@@ -206,39 +210,27 @@ export function CertificateCard({ cert, onPreview, isEn = false }: CertificateCa
         )}
       </div>
 
-      <div className="mt-3.5 pt-2.5 border-t border-line/40 flex flex-wrap items-center justify-between gap-2">
-        {proofLink || canPreviewInline ? (
-          <>
-            {canPreviewInline && (
-              <button
-                type="button"
-                onClick={() => onPreview(cert)}
-                className="inline-flex min-h-[32px] items-center gap-1 text-xs font-semibold text-ink hover:text-brand dark:text-slate-200 dark:hover:text-blue-400"
-              >
-                <Eye className="size-3.5" />
-                <span>{isEn ? "Preview" : "Pratinjau"}</span>
-              </button>
-            )}
-            {proofLink && (
-              <a
-                href={proofLink}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex min-h-[32px] items-center gap-1 text-xs font-semibold text-brand transition-colors duration-150 hover:text-brand-ink hover:underline dark:text-blue-400 dark:hover:text-blue-300"
-              >
-                <span>{t("certificates.viewCredential", isEn ? "View Credential" : "Lihat Bukti")}</span>
-                <ArrowUpRight className="size-3.5" />
-              </a>
-            )}
-          </>
-        ) : (
-          <span className="text-[11px] text-muted">
-            {evidenceAttached
-              ? t("certificates.restrictedProofNote", isEn ? "Attachment restricted" : "Lampiran dibatasi")
-              : t("certificates.noEvidenceNote", isEn ? "Evidence not attached" : "Bukti belum dilampirkan")}
-          </span>
-        )}
-      </div>
+      {(proofLink || !canPreviewInline) && (
+        <div className="mt-3.5 pt-2.5 border-t border-line/40 flex flex-wrap items-center justify-between gap-2">
+          {proofLink ? (
+            <a
+              href={proofLink}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-[32px] items-center gap-1 text-xs font-semibold text-brand transition-colors duration-150 hover:text-brand-ink hover:underline dark:text-blue-400 dark:hover:text-blue-300"
+            >
+              <span>{t("certificates.viewCredential", isEn ? "View Credential" : "Lihat Bukti")}</span>
+              <ArrowUpRight className="size-3.5" />
+            </a>
+          ) : (
+            <span className="text-[11px] text-muted">
+              {evidenceAttached
+                ? t("certificates.restrictedProofNote", isEn ? "Attachment restricted" : "Lampiran dibatasi")
+                : t("certificates.noEvidenceNote", isEn ? "Evidence not attached" : "Bukti belum dilampirkan")}
+            </span>
+          )}
+        </div>
+      )}
     </div>
   );
 }

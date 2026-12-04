@@ -56,7 +56,17 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     overflow-x: clip;
+    user-select: none;
+    -webkit-user-select: none;
     /* body transition removed to avoid style/animation storms during rapid theme toggles */
+  }
+
+  input,
+  textarea,
+  select,
+  [contenteditable="true"] {
+    user-select: text;
+    -webkit-user-select: text;
   }
 
   ::selection {

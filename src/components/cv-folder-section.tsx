@@ -215,17 +215,36 @@ export function CvFolderSection() {
       setFolderStageNear(true);
       return;
     }
+    let idleId: number | null = null;
+    let fallbackTimer: ReturnType<typeof setTimeout> | null = null;
+    const mountWhenIdle = () => {
+      const win = window as Window & {
+        requestIdleCallback?: (cb: () => void, opts?: { timeout?: number }) => number;
+      };
+      if (typeof win.requestIdleCallback === "function") {
+        idleId = win.requestIdleCallback(() => setFolderStageNear(true), { timeout: 450 });
+      } else {
+        fallbackTimer = setTimeout(() => setFolderStageNear(true), 120);
+      }
+    };
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry?.isIntersecting) {
-          setFolderStageNear(true);
           observer.disconnect();
+          mountWhenIdle();
         }
       },
-      { rootMargin: "650px 0px" }
+      { rootMargin: "900px 0px" }
     );
     observer.observe(el);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      if (fallbackTimer) clearTimeout(fallbackTimer);
+      if (idleId !== null) {
+        const win = window as Window & { cancelIdleCallback?: (id: number) => void };
+        win.cancelIdleCallback?.(idleId);
+      }
+    };
   }, [folderStageNear]);
 
   // GSAP ScrollTrigger: tutup di atas, buka otomatis di tengah, tutup saat scroll lewat ke bawah
@@ -373,7 +392,7 @@ export function CvFolderSection() {
                 tilt={isMobile ? 0.35 : 0.6}
                 bounce={0.35}
                 speed={1.15}
-                frost={0.3}
+                frost={0}
                 onItemClick={(_item, index) => {
                   const item = cvPages[index];
                   if (item) {

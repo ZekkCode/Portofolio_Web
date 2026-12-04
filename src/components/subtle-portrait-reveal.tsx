@@ -30,15 +30,23 @@ export function SubtlePortraitReveal({
   useEffect(() => {
     if (prefersReducedMotion || activated || typeof window === "undefined") return;
 
-    const enable = () => setActivated(true);
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const enable = () => {
+      cleanup();
+      timer = setTimeout(() => setActivated(true), 600);
+    };
+    const cleanup = () => {
+      window.removeEventListener("pointermove", enable);
+      window.removeEventListener("pointerdown", enable);
+      window.removeEventListener("touchstart", enable);
+    };
     window.addEventListener("pointermove", enable, { once: true, passive: true });
     window.addEventListener("pointerdown", enable, { once: true, passive: true });
     window.addEventListener("touchstart", enable, { once: true, passive: true });
 
     return () => {
-      window.removeEventListener("pointermove", enable);
-      window.removeEventListener("pointerdown", enable);
-      window.removeEventListener("touchstart", enable);
+      cleanup();
+      if (timer) clearTimeout(timer);
     };
   }, [activated, prefersReducedMotion]);
 
@@ -61,12 +69,25 @@ export function SubtlePortraitReveal({
 
     let targetX = -999;
     let targetY = -999;
+    let lastAppliedX = -999;
+    let lastAppliedY = -999;
+    let lastPaintAt = 0;
+    let scrollPausedUntil = 0;
     const currentRadius = defaultRadius;
     let isHovering = false;
     let isClicking = false;
 
     const applyStyles = () => {
+      rafId = null;
       if (!container) return;
+      const now = performance.now();
+      if (now < scrollPausedUntil) {
+        container.style.setProperty("--reveal-opacity", "0");
+        return;
+      }
+      lastPaintAt = now;
+      lastAppliedX = targetX;
+      lastAppliedY = targetY;
       container.style.setProperty("--reveal-x", `${targetX}px`);
       container.style.setProperty("--reveal-y", `${targetY}px`);
       container.style.setProperty(
@@ -77,7 +98,6 @@ export function SubtlePortraitReveal({
         "--reveal-radius",
         `${isClicking ? clickRadius : currentRadius}px`
       );
-      rafId = null;
     };
 
     const scheduleUpdate = () => {
@@ -86,7 +106,24 @@ export function SubtlePortraitReveal({
       }
     };
 
+    const onScrollPause = () => {
+      scrollPausedUntil = performance.now() + 260;
+      if (isHovering) {
+        isHovering = false;
+        isClicking = false;
+        scheduleUpdate();
+      }
+    };
+
     const onPointerMove = (e: PointerEvent) => {
+      const now = performance.now();
+      if (now < scrollPausedUntil) return;
+      if (now - lastPaintAt < 32 && Math.hypot(e.clientX - lastAppliedX, e.clientY - lastAppliedY) < 18) {
+        return;
+      }
+      if (isHovering && Math.hypot(e.clientX - lastAppliedX, e.clientY - lastAppliedY) < 4) {
+        return;
+      }
       targetX = e.clientX;
       targetY = e.clientY;
       isHovering = true;
@@ -152,6 +189,8 @@ export function SubtlePortraitReveal({
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("pointerdown", onPointerDown, { passive: true });
     window.addEventListener("pointerleave", onPointerLeave, { passive: true });
+    window.addEventListener("wheel", onScrollPause, { passive: true });
+    window.addEventListener("scroll", onScrollPause, { passive: true });
     window.addEventListener("touchstart", onTouchStart, { passive: true });
     window.addEventListener("touchmove", onTouchMove, { passive: true });
     document.addEventListener("visibilitychange", onVisibilityChange);
@@ -163,6 +202,8 @@ export function SubtlePortraitReveal({
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("pointerleave", onPointerLeave);
+      window.removeEventListener("wheel", onScrollPause);
+      window.removeEventListener("scroll", onScrollPause);
       window.removeEventListener("touchstart", onTouchStart);
       window.removeEventListener("touchmove", onTouchMove);
       document.removeEventListener("visibilitychange", onVisibilityChange);

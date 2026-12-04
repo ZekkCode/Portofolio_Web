@@ -175,7 +175,7 @@ export function ProjectTiltedCard({
                   className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/35 via-transparent to-transparent opacity-60 transition-opacity duration-200 group-hover/preview:opacity-90"
                 />
                 <span
-                  className={`pointer-events-none absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-lg border border-white/20 bg-slate-950/75 font-semibold text-white shadow-sm backdrop-blur-sm transition-colors duration-200 group-hover/preview:border-brand group-hover/preview:bg-brand ${
+                  className={`pointer-events-none absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-lg border border-white/20 bg-slate-950/88 font-semibold text-white shadow-sm transition-colors duration-200 group-hover/preview:border-brand group-hover/preview:bg-brand ${
                     compact ? "px-2 py-1 text-[10px]" : "px-2.5 py-1 text-xs"
                   }`}
                 >

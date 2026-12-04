@@ -102,7 +102,9 @@ export function ExperienceTimeline() {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const selectedIndexRef = useRef<number | null>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const canScrollLeftRef = useRef(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
+  const canScrollRightRef = useRef(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(() => {
     if (typeof window === "undefined") return false;
     return Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
@@ -114,7 +116,19 @@ export function ExperienceTimeline() {
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const maxScrollRef = useRef(0);
   const manualOverrideUntilRef = useRef(0);
+  const programmaticScrollUntilRef = useRef(0);
   const scrollRafRef = useRef<number | null>(null);
+
+  const commitScrollBounds = useCallback((left: boolean, right: boolean) => {
+    if (canScrollLeftRef.current !== left) {
+      canScrollLeftRef.current = left;
+      setCanScrollLeft(left);
+    }
+    if (canScrollRightRef.current !== right) {
+      canScrollRightRef.current = right;
+      setCanScrollRight(right);
+    }
+  }, []);
 
   useEffect(() => {
     selectedIndexRef.current = selectedIndex;
@@ -133,9 +147,8 @@ export function ExperienceTimeline() {
     const maxScroll = Math.max(0, container.scrollWidth - container.clientWidth);
     maxScrollRef.current = maxScroll;
     const left = container.scrollLeft;
-    setCanScrollLeft(left > 6);
-    setCanScrollRight(maxScroll - left > 6);
-  }, []);
+    commitScrollBounds(left > 6, maxScroll - left > 6);
+  }, [commitScrollBounds]);
 
   useEffect(() => {
     if (typeof window === "undefined" || !window.matchMedia) return;
@@ -200,9 +213,9 @@ export function ExperienceTimeline() {
             const targetLeft = maxScroll * p;
             if (Math.abs(targetLeft - lastAppliedLeft) >= 1) {
               lastAppliedLeft = targetLeft;
+              programmaticScrollUntilRef.current = performance.now() + 80;
               container.scrollLeft = targetLeft;
-              setCanScrollLeft(targetLeft > 6);
-              setCanScrollRight(maxScroll - targetLeft > 6);
+              commitScrollBounds(targetLeft > 6, maxScroll - targetLeft > 6);
             }
           }
         },
@@ -279,16 +292,16 @@ export function ExperienceTimeline() {
   }, []);
 
   const handleTrackScroll = useCallback(() => {
+    // Skip redundant layout reads when scrollLeft was just written by GSAP ScrollTrigger
+    if (performance.now() < programmaticScrollUntilRef.current) return;
     if (scrollRafRef.current !== null) return;
     scrollRafRef.current = requestAnimationFrame(() => {
       scrollRafRef.current = null;
       const container = containerRef.current;
       if (!container) return;
-      const maxScroll = Math.max(0, container.scrollWidth - container.clientWidth);
-      maxScrollRef.current = maxScroll;
+      const maxScroll = maxScrollRef.current || Math.max(0, container.scrollWidth - container.clientWidth);
       const left = container.scrollLeft;
-      setCanScrollLeft(left > 6);
-      setCanScrollRight(maxScroll - left > 6);
+      commitScrollBounds(left > 6, maxScroll - left > 6);
 
       if (performance.now() < manualOverrideUntilRef.current && maxScroll > 0 && items.length > 1) {
         const ratio = Math.min(1, Math.max(0, left / maxScroll));
@@ -299,7 +312,7 @@ export function ExperienceTimeline() {
         commitActiveIndex(idx);
       }
     });
-  }, [items.length, commitActiveIndex]);
+  }, [items.length, commitActiveIndex, commitScrollBounds]);
 
   const handleTrackWheel = useCallback(
     (e: React.WheelEvent<HTMLDivElement>) => {
@@ -570,11 +583,7 @@ export function ExperienceTimeline() {
                             className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300"
                             title={isEn ? "Currently active" : "Aktif saat ini"}
                           >
-                            <span
-                              className={`size-1.5 rounded-full bg-emerald-500 ${
-                                prefersReducedMotion ? "" : "animate-pulse"
-                              }`}
-                            />
+                            <span className="size-1.5 rounded-full bg-emerald-500" />
                             <span>{isEn ? "Active" : "Aktif"}</span>
                           </span>
                         )}

@@ -115,16 +115,16 @@ function ScrollTriggerBridge() {
       if (checkLayoutDelta) {
         const nextHeight = document.documentElement.scrollHeight;
         const nextWidth = window.innerWidth;
-        if (Math.abs(nextHeight - lastHeight) < 36 && Math.abs(nextWidth - lastWidth) < 4) {
+        if (Math.abs(nextHeight - lastHeight) < 80 && Math.abs(nextWidth - lastWidth) < 8) {
           return;
         }
       }
       if (resizeTimer) clearTimeout(resizeTimer);
       const elapsed = performance.now() - lastWheelAt;
-      const delayMs = Math.max(260, Math.ceil(280 - elapsed));
+      const delayMs = Math.max(420, Math.ceil(600 - elapsed));
       resizeTimer = setTimeout(() => {
         if (cancelled) return;
-        if (performance.now() - lastWheelAt < 250) {
+        if (performance.now() - lastWheelAt < 550) {
           scheduleRefresh(false);
           return;
         }
@@ -181,17 +181,21 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
 
   const isNative = prefersReducedMotion;
 
+  // Use native compositor-thread wheel/touch scrolling (60/120fps zero main-thread scroll jank)
+  // while retaining Lenis exclusively for smooth programmatic anchor jumps (#cv, #proyek, ScrollToTop).
   const lenisOptions = useMemo(
     () => ({
-      lerp: 0.085,
-      smoothWheel: !isNative,
+      lerp: 0.1,
+      smoothWheel: false,
+      syncTouch: false,
       wheelMultiplier: 1,
       touchMultiplier: 1,
     }),
-    [isNative]
+    []
   );
 
-  // Demand-driven RAF Loop: attaches to GSAP ticker on scroll/click/hash activity and sleeps cleanly when idle
+  // Demand-driven RAF Loop: wakes ONLY for programmatic anchor clicks / hash navigation,
+  // never hijacking native wheel or touch scrolling.
   useEffect(() => {
     if (isNative || typeof window === "undefined") return;
 
@@ -199,7 +203,13 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
     let sleepTimer: ReturnType<typeof setTimeout> | null = null;
 
     function update(time: number) {
-      lenisRef.current?.lenis?.raf(time * 1000);
+      const instance = lenisRef.current?.lenis;
+      if (!instance) return;
+      instance.raf(time * 1000);
+      if (!instance.isScrolling && attached) {
+        attached = false;
+        gsap.ticker.remove(update);
+      }
     }
 
     const scheduleSleepCheck = () => {
@@ -214,38 +224,40 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
           attached = false;
           gsap.ticker.remove(update);
         }
-      }, 2200);
+      }, 1400);
     };
 
     const wakeTicker = () => {
       if (!attached) {
         attached = true;
         gsap.ticker.add(update);
-        gsap.ticker.lagSmoothing(0);
       }
       scheduleSleepCheck();
+    };
+
+    const onDocumentClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('a[href^="#"], button[data-scroll-top], [data-lenis-scroll]')) {
+        wakeTicker();
+      }
     };
 
     if (window.location.hash) {
       wakeTicker();
     }
 
-    window.addEventListener("wheel", wakeTicker, { capture: true, passive: true });
-    window.addEventListener("touchstart", wakeTicker, { capture: true, passive: true });
-    window.addEventListener("touchmove", wakeTicker, { capture: true, passive: true });
-    window.addEventListener("keydown", wakeTicker, { capture: true, passive: true });
     window.addEventListener("hashchange", wakeTicker);
-    document.addEventListener("click", wakeTicker, { capture: true, passive: true });
+    window.addEventListener("popstate", wakeTicker);
+    window.addEventListener("zekk:lenis-wake", wakeTicker);
+    document.addEventListener("click", onDocumentClick, { capture: true, passive: true });
 
     return () => {
       if (sleepTimer) clearTimeout(sleepTimer);
       if (attached) gsap.ticker.remove(update);
-      window.removeEventListener("wheel", wakeTicker, true);
-      window.removeEventListener("touchstart", wakeTicker, true);
-      window.removeEventListener("touchmove", wakeTicker, true);
-      window.removeEventListener("keydown", wakeTicker, true);
       window.removeEventListener("hashchange", wakeTicker);
-      document.removeEventListener("click", wakeTicker, true);
+      window.removeEventListener("popstate", wakeTicker);
+      window.removeEventListener("zekk:lenis-wake", wakeTicker);
+      document.removeEventListener("click", onDocumentClick, true);
     };
   }, [isNative]);
 

@@ -493,7 +493,7 @@ const buildEnvironment = (renderer: THREE.WebGLRenderer) => {
   panel(0.5, [0, -7, 1], [16, 6]);
   panel(0.9, [8, 0, -2], [4, 10]);
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const target = pmrem.fromScene(scene, 0.035, 0.1, 100, { size: 64 });
+  const target = pmrem.fromScene(scene, 0.035, 0.1, 100, { size: 32 });
   pmrem.dispose();
   geometry.dispose();
   materials.forEach(material => material.dispose());
@@ -1001,13 +1001,15 @@ const Lanyard = ({
       return undefined;
     }
     let softwareRasterizer = false;
+    let integratedGpu = false;
     try {
       const gl = renderer.getContext();
       const dbg = gl.getExtension('WEBGL_debug_renderer_info');
       const unmasked = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '') : '';
       softwareRasterizer = /swiftshader|llvmpipe|software|basic render/i.test(unmasked);
+      integratedGpu = /vega|uhd|iris|hd graphics|intel.*graphics|mali|adreno|powervr/i.test(unmasked);
     } catch {}
-    const lowPowerGpu = constrainedDevice || softwareRasterizer;
+    const lowPowerGpu = constrainedDevice || softwareRasterizer || integratedGpu;
 
     renderer.setClearColor(0x000000, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -1074,15 +1076,30 @@ const Lanyard = ({
         .replace('#include <opaque_fragment>', `${FOIL_FRAGMENT_BODY}\n#include <opaque_fragment>`);
     };
 
-    const frontMaterial = new THREE.MeshPhysicalMaterial({
-      map: frontTexture,
-      ...(grain ? { normalMap: grain, normalScale: new THREE.Vector2(0.025, 0.025) } : {})
-    });
-    const backMaterial = new THREE.MeshPhysicalMaterial({
-      map: backTexture,
-      ...(grain ? { normalMap: grain, normalScale: new THREE.Vector2(0.025, 0.025) } : {})
-    });
-    if (!softwareRasterizer) {
+    const initialFinish = settingsRef.current?.finish ?? 'glossy';
+    const needsPhysicalCard =
+      !softwareRasterizer &&
+      (initialFinish === 'holographic' || initialFinish === 'metallic');
+
+    const frontMaterial: THREE.MeshStandardMaterial = needsPhysicalCard
+      ? new THREE.MeshPhysicalMaterial({
+          map: frontTexture,
+          ...(grain ? { normalMap: grain, normalScale: new THREE.Vector2(0.025, 0.025) } : {})
+        })
+      : new THREE.MeshStandardMaterial({
+          map: frontTexture,
+          ...(grain ? { normalMap: grain, normalScale: new THREE.Vector2(0.025, 0.025) } : {})
+        });
+    const backMaterial: THREE.MeshStandardMaterial = needsPhysicalCard
+      ? new THREE.MeshPhysicalMaterial({
+          map: backTexture,
+          ...(grain ? { normalMap: grain, normalScale: new THREE.Vector2(0.025, 0.025) } : {})
+        })
+      : new THREE.MeshStandardMaterial({
+          map: backTexture,
+          ...(grain ? { normalMap: grain, normalScale: new THREE.Vector2(0.025, 0.025) } : {})
+        });
+    if (needsPhysicalCard) {
       frontMaterial.onBeforeCompile = injectFoil;
       backMaterial.onBeforeCompile = injectFoil;
     }
@@ -1278,11 +1295,16 @@ const Lanyard = ({
       const finish = FINISHES[s.finish] || FINISHES.glossy;
       const card = parseColor(s.cardColor, [1, 1, 1]);
       [frontMaterial, backMaterial].forEach(material => {
-        material.roughness = finish.roughness;
-        material.metalness = finish.metalness;
-        material.clearcoat = finish.clearcoat;
-        material.clearcoatRoughness = finish.clearcoatRoughness;
-        material.anisotropy = finish.anisotropy;
+        if (material instanceof THREE.MeshPhysicalMaterial) {
+          material.roughness = finish.roughness;
+          material.metalness = finish.metalness;
+          material.clearcoat = finish.clearcoat;
+          material.clearcoatRoughness = finish.clearcoatRoughness;
+          material.anisotropy = finish.anisotropy;
+        } else {
+          material.roughness = s.finish === 'matte' ? 0.85 : 0.3;
+          material.metalness = s.finish === 'metallic' ? 0.65 : 0.06;
+        }
       });
       foilUniforms.foilStrength.value = finish.foil;
       foilUniforms.foilAspect.value = layout.height / layout.width;
@@ -1436,7 +1458,7 @@ const Lanyard = ({
       const weight = Math.max(gravity, 20);
       const springy = clamp(s.elasticity, 0, 1);
       const settle = clamp(s.damping, 0, 1);
-      const maxActiveSeconds = lowPowerGpu ? 2.5 : 5.5;
+      const maxActiveSeconds = lowPowerGpu ? 1.2 : 2.2;
       const breezeScale = sim.grab ? 1 : activeTime > maxActiveSeconds ? 0 : 1 - activeTime / maxActiveSeconds;
       return {
         gravity,
@@ -1657,7 +1679,7 @@ const Lanyard = ({
       view.height = Math.max(1, container.clientHeight);
       cachedRect = null;
       renderer.setPixelRatio(
-        softwareRasterizer ? 1 : Math.min(window.devicePixelRatio || 1, lowPowerGpu ? 1.25 : 2)
+        softwareRasterizer ? 1 : Math.min(window.devicePixelRatio || 1, lowPowerGpu ? 1 : 1.5)
       );
       renderer.setSize(view.width, view.height, false);
       apply();
@@ -1713,7 +1735,7 @@ const Lanyard = ({
     const bootShaders = () => {
       initRaf = 0;
       if (!alive || contextLostFlag) return;
-      if (!softwareRasterizer) {
+      if (!lowPowerGpu) {
         environment = buildEnvironment(renderer);
         scene.environment = environment.texture;
       }

@@ -566,9 +566,19 @@ export default function ShapeGrid({
       }
     };
 
+    let scrollPausedUntil = 0;
+    const onScrollPause = () => {
+      scrollPausedUntil = performance.now() + 200;
+    };
+
     const frame = (now: number) => {
       state.raf = 0;
       if (!state.alive) return;
+      // Pause full-viewport canvas redraws during active scroll so browser compositor stays 60/120fps
+      if (now < scrollPausedUntil) {
+        state.last = 0;
+        return;
+      }
       const s = settingsRef.current;
       const dt = state.last ? Math.min(0.05, (now - state.last) / 1000) : 1 / 60;
       state.last = now;
@@ -631,6 +641,7 @@ export default function ShapeGrid({
 
     const onMove = (event: PointerEvent) => {
       if (event.pointerType === 'touch') return;
+      if (performance.now() < scrollPausedUntil) return;
       const point = pointFrom(event);
       if (point && !state.inside && state.spotPower < 0.02) {
         state.spotX = point[0];
@@ -700,6 +711,8 @@ export default function ShapeGrid({
 
     window.addEventListener('pointermove', onMove, { passive: true });
     window.addEventListener('pointerdown', onDown, { passive: true });
+    window.addEventListener('wheel', onScrollPause, { passive: true });
+    window.addEventListener('scroll', onScrollPause, { passive: true });
     document.documentElement.addEventListener('pointerleave', onLeave);
     window.addEventListener('blur', onLeave);
 
@@ -742,6 +755,8 @@ export default function ShapeGrid({
       document.removeEventListener('visibilitychange', onVisibilityChange);
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('wheel', onScrollPause);
+      window.removeEventListener('scroll', onScrollPause);
       document.documentElement.removeEventListener('pointerleave', onLeave);
       window.removeEventListener('blur', onLeave);
       engineRef.current = null;

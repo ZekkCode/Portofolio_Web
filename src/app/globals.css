@@ -254,10 +254,10 @@ html.dark .overflow-auto {
   transform: translateY(0);
 }
 
-/* Defer offscreen layout/paint for heavy below-the-fold sections without affecting ScrollTrigger pin/scrub sections */
+/* Isolate layout/style recalculation per section without changing document height mid-scroll
+   (content-visibility: auto triggers ResizeObserver -> ScrollTrigger.refresh cascades while scrolling) */
 .cv-section-auto {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 560px;
+  contain: layout style;
 }
 
 /* ===========================================================

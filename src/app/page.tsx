@@ -850,9 +850,23 @@ function BackgroundGrid() {
 
     let originX: number | null = null;
     let originY: number | null = null;
+    let deferTimer: ReturnType<typeof setTimeout> | null = null;
+    let idleId: number | null = null;
+
     const activate = () => {
-      setInteractiveGridReady(true);
       cleanup();
+      // Stagger grid mount slightly after first interaction so it never collides with Hero 3D Lanyard boot
+      deferTimer = setTimeout(() => {
+        const win = window as Window & {
+          requestIdleCallback?: (cb: () => void, opts?: { timeout?: number }) => number;
+          cancelIdleCallback?: (id: number) => void;
+        };
+        if (typeof win.requestIdleCallback === "function") {
+          idleId = win.requestIdleCallback(() => setInteractiveGridReady(true), { timeout: 600 });
+        } else {
+          setInteractiveGridReady(true);
+        }
+      }, 450);
     };
     const onPointerMove = (e: PointerEvent) => {
       if (originX === null || originY === null) {
@@ -882,11 +896,18 @@ function BackgroundGrid() {
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("keydown", activate, { once: true, passive: true });
 
-    return cleanup;
+    return () => {
+      cleanup();
+      if (deferTimer) clearTimeout(deferTimer);
+      if (idleId !== null) {
+        const win = window as Window & { cancelIdleCallback?: (id: number) => void };
+        win.cancelIdleCallback?.(idleId);
+      }
+    };
   }, [interactiveGridReady, isLite, prefersReducedMotion]);
 
   return (
-    <div className="pointer-events-none fixed inset-0 -z-10 will-change-transform [contain:strict]" aria-hidden="true">
+    <div className="pointer-events-none fixed inset-0 -z-10 [contain:strict]" aria-hidden="true">
       {prefersReducedMotion || isLite || !interactiveGridReady ? (
         <div
           className="absolute inset-0"
@@ -899,19 +920,19 @@ function BackgroundGrid() {
       ) : (
         <DynamicShapeGrid
           shape="square"
-          direction="diagonal"
+          direction="none"
           lineColor={gridLineColor}
           hoverColor={isDark ? "#2563eb" : "#1b45c4"}
           hoverFillColor={isDark ? "#1d4ed8" : "#1b45c4"}
           fillOpacity={isDark ? 0.12 : 0.08}
           cellSize={isLite ? 52 : isBalanced ? 48 : 44}
-          speed={isLite ? 0.06 : isBalanced ? 0.09 : 0.14}
+          speed={0}
           lineWidth={1}
-          radius={isLite ? 1.0 : isBalanced ? 1.3 : 1.8}
-          trail={0.45}
+          radius={isLite ? 1.0 : isBalanced ? 1.3 : 1.6}
+          trail={0.4}
           glow={0}
           dpr={1}
-          fade={1}
+          fade={0}
           clickCascade={isFull}
           intro={false}
         />

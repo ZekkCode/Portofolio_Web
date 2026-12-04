@@ -1748,7 +1748,7 @@ const Folder = ({
         return;
       }
       state.content = { key: s.content, entries: s.entries, renderer };
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const keys = new Set(['back']);
       renderer.upload('back', paintBack(s.g, s.insideTop, s.insideBottom, dpr));
       itemRefs.current.slice(0, s.count).forEach((node, index) => {
@@ -1888,7 +1888,7 @@ const Folder = ({
             })
           );
       }
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       renderer.render({
         dpr,
         depth: s.depth,

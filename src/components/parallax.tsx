@@ -107,7 +107,7 @@ export function Parallax({
 
   return (
     <div ref={triggerRef} data-parallax-speed={speed} className={className} style={style}>
-      <div ref={contentRef} className="h-full w-full will-change-transform">
+      <div ref={contentRef} className="h-full w-full">
         {children}
       </div>
     </div>
@@ -304,6 +304,7 @@ export function useSmoothScrollTo() {
     // Scroll directly to top when target is hero / atas
     if (target === "#atas" || target === "#hero" || target === "") {
       if (lenis) {
+        window.dispatchEvent(new Event("zekk:lenis-wake"));
         lenis.scrollTo(0, {
           duration: 0.85,
           easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
@@ -330,6 +331,7 @@ export function useSmoothScrollTo() {
     const offset = typeof explicitOffset === "number" ? explicitOffset : defaultOffset;
 
     if (lenis) {
+      window.dispatchEvent(new Event("zekk:lenis-wake"));
       lenis.scrollTo(target, {
         offset,
         duration: 0.85,

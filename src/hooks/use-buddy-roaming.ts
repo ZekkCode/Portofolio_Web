@@ -233,7 +233,10 @@ export function useBuddyRoaming({
       footerObserver.observe(footer);
     }
 
-    // On-demand 60FPS Physics Tick (runs ONLY while walking)
+    let isScrolling = false;
+    let scrollResumeTimer: ReturnType<typeof setTimeout> | null = null;
+
+    // On-demand 60FPS Physics Tick (runs ONLY while walking and not actively scrolling)
     const tick = (now: number) => {
       // Sentinel prevents updateState -> wakePhysics from spawning duplicate parallel loops
       rafId.current = -1;
@@ -244,7 +247,8 @@ export function useBuddyRoaming({
         !isHiddenRef.current &&
         !isDockedRef.current &&
         !prefersReducedMotionRef.current &&
-        !document.hidden;
+        !document.hidden &&
+        !isScrolling;
 
       if (!isWalking) {
         rafId.current = null;
@@ -281,11 +285,32 @@ export function useBuddyRoaming({
     };
 
     const wakePhysics = () => {
-      if (rafId.current !== null || document.hidden) return;
+      if (rafId.current !== null || document.hidden || isScrolling) return;
       lastTimeRef.current = performance.now();
       rafId.current = requestAnimationFrame(tick);
     };
     wakePhysicsRef.current = wakePhysics;
+
+    const onScrollActivity = () => {
+      isScrolling = true;
+      if (rafId.current !== null && rafId.current > 0) {
+        cancelAnimationFrame(rafId.current);
+        rafId.current = null;
+        lastTimeRef.current = 0;
+      }
+      if (scrollResumeTimer) clearTimeout(scrollResumeTimer);
+      scrollResumeTimer = setTimeout(() => {
+        isScrolling = false;
+        if (
+          stateRef.current === "walking-left" ||
+          stateRef.current === "walking-right"
+        ) {
+          wakePhysics();
+        }
+      }, 450);
+    };
+    window.addEventListener("wheel", onScrollActivity, { passive: true });
+    window.addEventListener("scroll", onScrollActivity, { passive: true });
 
     if (stateRef.current === "walking-left" || stateRef.current === "walking-right") {
       wakePhysics();
@@ -313,8 +338,11 @@ export function useBuddyRoaming({
       if (rafId.current !== null && rafId.current > 0) cancelAnimationFrame(rafId.current);
       rafId.current = null;
       if (timerRef.current) clearTimeout(timerRef.current);
+      if (scrollResumeTimer) clearTimeout(scrollResumeTimer);
       footerObserver?.disconnect();
       window.removeEventListener("resize", updateDeviceMode);
+      window.removeEventListener("wheel", onScrollActivity);
+      window.removeEventListener("scroll", onScrollActivity);
       document.removeEventListener("visibilitychange", onVisibilityChange);
       motionQuery.removeEventListener("change", onMotionChange);
     };

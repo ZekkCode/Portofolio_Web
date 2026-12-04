@@ -46,9 +46,22 @@ export function BuddyClient() {
 
     let originX: number | null = null;
     let originY: number | null = null;
+    let deferTimer: ReturnType<typeof setTimeout> | null = null;
+    let idleId: number | null = null;
+
     const activate = () => {
-      setIsActivated(true);
       cleanup();
+      deferTimer = setTimeout(() => {
+        const win = window as Window & {
+          requestIdleCallback?: (cb: () => void, opts?: { timeout?: number }) => number;
+          cancelIdleCallback?: (id: number) => void;
+        };
+        if (typeof win.requestIdleCallback === "function") {
+          idleId = win.requestIdleCallback(() => setIsActivated(true), { timeout: 1200 });
+        } else {
+          setIsActivated(true);
+        }
+      }, 1150);
     };
     const onPointerMove = (e: PointerEvent) => {
       if (originX === null || originY === null) {
@@ -78,7 +91,14 @@ export function BuddyClient() {
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("keydown", activate, { once: true, passive: true });
 
-    return cleanup;
+    return () => {
+      cleanup();
+      if (deferTimer) clearTimeout(deferTimer);
+      if (idleId !== null) {
+        const win = window as Window & { cancelIdleCallback?: (id: number) => void };
+        win.cancelIdleCallback?.(idleId);
+      }
+    };
   }, [mounted, isActivated]);
 
   const isPaused = isChatOpen || !isActivated;

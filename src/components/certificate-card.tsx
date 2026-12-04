@@ -136,7 +136,7 @@ export function CertificateCard({ cert, onPreview, isEn = false }: CertificateCa
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/35 via-transparent to-transparent opacity-60 transition-opacity duration-200 group-hover/thumb:opacity-90"
                   />
-                  <span className="pointer-events-none absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-lg border border-white/20 bg-slate-950/75 px-2 py-1 text-[10px] font-semibold text-white shadow-sm backdrop-blur-sm transition-colors duration-200 group-hover/thumb:border-brand group-hover/thumb:bg-brand">
+                  <span className="pointer-events-none absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-lg border border-white/20 bg-slate-950/88 px-2 py-1 text-[10px] font-semibold text-white shadow-sm transition-colors duration-200 group-hover/thumb:border-brand group-hover/thumb:bg-brand">
                     <Eye className="size-3" />
                     <span>{isEn ? "Preview" : "Pratinjau"}</span>
                   </span>
@@ -158,7 +158,7 @@ export function CertificateCard({ cert, onPreview, isEn = false }: CertificateCa
                 </span>
               </div>
               {canPreviewInline && (
-                <span className="pointer-events-none absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-lg border border-white/20 bg-slate-950/75 px-2 py-1 text-[10px] font-semibold text-white shadow-sm backdrop-blur-sm transition-colors duration-200 group-hover/thumb:border-brand group-hover/thumb:bg-brand">
+                <span className="pointer-events-none absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-lg border border-white/20 bg-slate-950/88 px-2 py-1 text-[10px] font-semibold text-white shadow-sm transition-colors duration-200 group-hover/thumb:border-brand group-hover/thumb:bg-brand">
                   <Eye className="size-3" />
                   <span>{isEn ? "Preview" : "Pratinjau"}</span>
                 </span>

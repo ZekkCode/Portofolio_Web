@@ -42,8 +42,10 @@ const SLOW_FRAME_STRIKES_REQUIRED = 15;
 let cachedWebGLSupport: boolean | null = null;
 
 /**
- * Defensively probes whether a real WebGL/WebGL2 context can be created.
- * Cached module-wide and immediately releases the transient probe context.
+ * Fast, non-blocking WebGL capability check.
+ * Avoids creating and immediately destroying a synchronous D3D11/ANGLE GPU context during
+ * initial page hydration (~150-250ms main-thread stall on refresh); individual 3D stages
+ * already handle context creation failure gracefully via onInitFailed fallbacks.
  */
 export function probeWebGLSupport(): boolean {
   if (typeof window === "undefined") {
@@ -52,28 +54,9 @@ export function probeWebGLSupport(): boolean {
   if (cachedWebGLSupport !== null) {
     return cachedWebGLSupport;
   }
-  if (!("WebGL2RenderingContext" in window || "WebGLRenderingContext" in window)) {
-    cachedWebGLSupport = false;
-    return false;
-  }
-  try {
-    const canvas = document.createElement("canvas");
-    canvas.width = 1;
-    canvas.height = 1;
-    canvas.setAttribute("data-transient-gl", "true");
-    const opts: WebGLContextAttributes = { failIfMajorPerformanceCaveat: false };
-    const gl =
-      (canvas.getContext("webgl2", opts) as WebGL2RenderingContext | null) ||
-      (canvas.getContext("webgl", opts) as WebGLRenderingContext | null);
-    cachedWebGLSupport = Boolean(gl);
-    if (gl) {
-      gl.getExtension("WEBGL_lose_context")?.loseContext();
-    }
-    return cachedWebGLSupport;
-  } catch {
-    cachedWebGLSupport = false;
-    return false;
-  }
+  cachedWebGLSupport =
+    "WebGL2RenderingContext" in window || "WebGLRenderingContext" in window;
+  return cachedWebGLSupport;
 }
 
 /**

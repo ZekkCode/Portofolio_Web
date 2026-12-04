@@ -37,6 +37,7 @@ import { AnimatedHeroTitle } from "@/components/animated-hero-title";
 import { PortfolioPillNav } from "@/components/portfolio-pill-nav";
 import { ExperienceTimeline } from "@/components/experience-timeline";
 import { AcademicJourneySection } from "@/components/academic-journey-section";
+import { InitialLoader } from "@/components/initial-loader";
 import { AchievementsSection } from "@/components/achievements-section";
 import { ServicesSection } from "@/components/services-section";
 import { CvFolderSection } from "@/components/cv-folder-section";
@@ -1020,6 +1021,7 @@ export default function Home() {
 
   return (
     <>
+      <InitialLoader />
       <BackgroundGrid />
       <Header />
       <PortfolioPillNav />

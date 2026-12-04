@@ -103,7 +103,7 @@ export function InstitutionLogo({
           loading={loading}
           decoding="async"
           onError={() => setFailedSrc(cleanSrc)}
-          className="h-auto w-auto max-h-full max-w-full object-contain"
+          className="h-full w-full object-contain"
         />
       </span>
     );

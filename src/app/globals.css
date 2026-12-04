@@ -251,6 +251,58 @@ html.dark .overflow-auto {
 }
 
 /* ===========================================================
+   CUSTOM PIXEL CURSOR (DESKTOP FINE POINTER ONLY, 0 JS COST)
+   =========================================================== */
+@media (hover: hover) and (pointer: fine) {
+  html,
+  body {
+    cursor: url("/cursors/cursor-idle.png") 11 11, auto;
+  }
+
+  a,
+  button,
+  summary,
+  select,
+  label[for],
+  [role="button"],
+  [role="tab"],
+  [role="link"],
+  input[type="submit"],
+  input[type="button"],
+  input[type="checkbox"],
+  input[type="radio"],
+  .cursor-pointer,
+  .cursor-grab,
+  .cursor-grabbing,
+  [data-lanyard-stage],
+  [data-lanyard-stage] canvas,
+  [data-sticker-slot],
+  html:active,
+  body:active {
+    cursor: url("/cursors/cursor-pointer.png") 13 6, pointer;
+  }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="search"],
+  input[type="url"],
+  input[type="password"],
+  input[type="number"],
+  textarea,
+  [contenteditable="true"] {
+    cursor: text;
+  }
+
+  button:disabled,
+  input:disabled,
+  select:disabled,
+  textarea:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}
+
+/* ===========================================================
    AKSESIBILITAS
    =========================================================== */
 @media (prefers-reduced-motion: reduce) {

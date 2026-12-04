@@ -24,6 +24,33 @@ if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
+function resolveAcademicLogos(edu: EducationItem): {
+  institutionLogo?: string;
+  programLogo?: string;
+  shortLabel: string;
+} {
+  const key = `${edu.id || ""} ${edu.institution || ""} ${edu.program || ""}`.toLowerCase();
+  if (key.includes("trunojoyo") || key.includes("utm")) {
+    return {
+      institutionLogo: edu.logo || "/images/academic/logo-utm.webp",
+      programLogo: edu.programLogo || "/images/academic/logo-tif-utm.webp",
+      shortLabel: "UTM",
+    };
+  }
+  if (key.includes("jetis") || key.includes("smkn")) {
+    return {
+      institutionLogo: edu.logo || "/images/academic/logo-smkn-jetis.webp",
+      programLogo: edu.programLogo || "/images/academic/logo-multimedia-smkn-1-jetis.webp",
+      shortLabel: "SMKN 1 Jetis",
+    };
+  }
+  return {
+    institutionLogo: edu.logo || undefined,
+    programLogo: edu.programLogo || undefined,
+    shortLabel: edu.institution.split(" ")[0] || "EDU",
+  };
+}
+
 export function AcademicJourneySection() {
   const { t, i18n } = useTranslation();
   const currentLang = (i18n.language || "id").startsWith("en") ? "en" : "id";
@@ -125,8 +152,8 @@ export function AcademicJourneySection() {
         let lastAppliedLeft = -1;
         ScrollTrigger.create({
           trigger: section,
-          start: "top 82%",
-          end: "bottom 22%",
+          start: () => `top ${Math.round(window.innerHeight * 0.85)}px`,
+          end: () => `top ${Math.max(116, Math.round(window.innerHeight * 0.16))}px`,
           scrub: 0.65,
           invalidateOnRefresh: true,
           onRefresh: updateBounds,
@@ -254,40 +281,35 @@ export function AcademicJourneySection() {
       ) : (
         <>
           {/* HORIZONTAL YEAR-BASED TIMELINE TRACK */}
-          <div className="relative mt-8 sm:mt-10 mb-6 sm:mb-8 select-none">
+          <div className="relative mt-8 sm:mt-10 mb-7 sm:mb-9 select-none">
         {/* Track Progress Line */}
         <div className="relative w-full py-4">
           {/* Background Track Line */}
           <div
-            className="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-0.5 bg-line/80 dark:bg-line/40 rounded-full"
+            className="absolute left-3 right-3 sm:left-6 sm:right-6 top-[34px] sm:top-[36px] h-[3px] bg-line/75 dark:bg-line/40 rounded-full"
             aria-hidden="true"
           />
           {/* Scroll-Linked Fill Progress Line (scaleX from Left to Right via ref — 0 re-renders) */}
           <div
-            ref={progressBarRef}
-            className="absolute left-0 top-1/2 -translate-y-1/2 h-0.5 bg-brand dark:bg-blue-500 rounded-full origin-left"
-            style={{
-              width: "100%",
-              transform: prefersReducedMotion ? "scaleX(1)" : "scaleX(0)",
-            }}
+            className="absolute left-3 right-3 sm:left-6 sm:right-6 top-[34px] sm:top-[36px] h-[3px] overflow-hidden rounded-full"
             aria-hidden="true"
-          />
+          >
+            <div
+              ref={progressBarRef}
+              className="h-full w-full bg-gradient-to-r from-brand via-blue-500 to-sky-400 rounded-full origin-left"
+              style={{
+                transform: prefersReducedMotion ? "scaleX(1)" : "scaleX(0)",
+              }}
+            />
+          </div>
 
           {/* Interactive Year Milestone Nodes */}
-          <div className="relative flex justify-between items-center w-full z-10">
+          <div className="relative flex justify-between items-start w-full z-10 px-1 sm:px-3">
             {years.map((year) => {
               const isMilestone = Boolean(yearMilestones[year]);
               const isActiveYear = activeYear === year;
               const eduMatch = yearMilestones[year]?.[0];
-
-              // Smooth scale calculation based on active proximity
-              const scale = prefersReducedMotion
-                ? 1
-                : isActiveYear
-                ? 1.22
-                : isMilestone
-                ? 1.05
-                : 0.94;
+              const matchLogos = eduMatch ? resolveAcademicLogos(eduMatch) : null;
 
               return (
                 <button
@@ -298,26 +320,43 @@ export function AcademicJourneySection() {
                     eduMatch ? ` — ${eduMatch.institution}` : ""
                   }`}
                   aria-pressed={isActiveYear}
-                  className="group relative flex flex-col items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-lg p-1 -m-1 transition-transform duration-200"
-                  style={{
-                    transform: `scale(${scale})`,
-                    transformOrigin: "center center",
-                  }}
+                  className="group relative flex flex-col items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-xl px-1 py-0.5 transition-transform duration-200"
                 >
-                  {/* Timeline Node Dot */}
-                  <div
-                    className={`size-3 sm:size-3.5 rounded-full border-2 transition-all duration-300 ${
-                      isActiveYear
-                        ? "border-brand bg-brand shadow-sm shadow-brand/40 scale-125 dark:border-blue-400 dark:bg-blue-500"
-                        : isMilestone
-                        ? "border-brand/80 bg-white hover:scale-110 dark:border-blue-400/80 dark:bg-[#111422]"
-                        : "border-slate-300 bg-slate-100 dark:border-slate-700 dark:bg-slate-800"
-                    }`}
-                  />
+                  {/* Milestone Logo Medallion or Intermediate Year Dot */}
+                  <div className="flex h-9 sm:h-10 items-center justify-center">
+                    {isMilestone && matchLogos?.institutionLogo ? (
+                      <span
+                        className={`flex size-8 sm:size-9 items-center justify-center overflow-hidden rounded-full border-2 bg-white p-1 transition-all duration-300 dark:bg-white/95 ${
+                          isActiveYear
+                            ? "border-brand scale-115 shadow-md shadow-brand/25 ring-4 ring-brand/15 dark:border-blue-400 dark:ring-blue-400/20"
+                            : "border-brand/60 hover:scale-105 hover:border-brand dark:border-blue-400/70"
+                        }`}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={matchLogos.institutionLogo}
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                          className="h-full w-full object-contain"
+                        />
+                      </span>
+                    ) : (
+                      <div
+                        className={`size-3 sm:size-3.5 rounded-full border-2 transition-all duration-300 ${
+                          isActiveYear
+                            ? "border-brand bg-brand shadow-sm shadow-brand/40 scale-125 dark:border-blue-400 dark:bg-blue-500"
+                            : isMilestone
+                            ? "border-brand/80 bg-white hover:scale-110 dark:border-blue-400/80 dark:bg-[#111422]"
+                            : "border-slate-300 bg-slate-100 dark:border-slate-700 dark:bg-slate-800"
+                        }`}
+                      />
+                    )}
+                  </div>
 
                   {/* Year Label */}
                   <span
-                    className={`mt-2 font-mono text-[11px] sm:text-xs tracking-wider transition-colors duration-200 ${
+                    className={`mt-1.5 font-mono text-[11px] sm:text-xs tracking-wider transition-colors duration-200 ${
                       isActiveYear
                         ? "font-extrabold text-brand dark:text-blue-400"
                         : isMilestone
@@ -328,13 +367,17 @@ export function AcademicJourneySection() {
                     {year}
                   </span>
 
-                  {/* Optional Milestone Label Indicator */}
-                  {isMilestone && (
+                  {/* Clean Milestone Short Institution Label */}
+                  {isMilestone && matchLogos && (
                     <span
                       aria-hidden="true"
-                      className="hidden sm:inline-block absolute -bottom-5 text-[9px] font-semibold text-muted tracking-tight truncate max-w-[90px] text-center"
+                      className={`hidden sm:inline-block mt-0.5 text-[10px] font-semibold tracking-tight truncate max-w-[96px] text-center ${
+                        isActiveYear
+                          ? "text-brand dark:text-blue-400"
+                          : "text-muted"
+                      }`}
                     >
-                      {eduMatch?.institution.split(" ")[0]}
+                      {matchLogos.shortLabel}
                     </span>
                   )}
                 </button>
@@ -360,6 +403,7 @@ export function AcademicJourneySection() {
         {items.map((edu, idx) => {
           const isActive = idx === activeIndex;
           const isExpanded = Boolean(expanded[edu.id]);
+          const logos = resolveAcademicLogos(edu);
           const focusList =
             currentLang === "en" && edu.focusEn && edu.focusEn.length > 0
               ? edu.focusEn
@@ -369,8 +413,8 @@ export function AcademicJourneySection() {
           const logoScale = prefersReducedMotion
             ? 1
             : isActive
-            ? 1.08
-            : 0.96;
+            ? 1.06
+            : 0.98;
 
           return (
             <div
@@ -378,20 +422,20 @@ export function AcademicJourneySection() {
               ref={(el) => {
                 cardRefs.current[idx] = el;
               }}
-              className={`shrink-0 w-[88vw] sm:w-[420px] lg:w-[460px] rounded-2xl border bg-white p-5 sm:p-6 transition-colors duration-150 dark:bg-[#111422] ${
+              className={`shrink-0 w-[88vw] sm:w-[420px] lg:w-[460px] rounded-2xl border bg-white p-5 sm:p-6 transition-all duration-200 dark:bg-[#111422] ${
                 isActive
-                  ? "border-brand dark:border-blue-500/80"
+                  ? "border-brand shadow-md shadow-brand/10 dark:border-blue-500/80 dark:shadow-blue-500/10"
                   : "border-line/80 hover:border-brand/40 dark:border-line/50"
               }`}
             >
               {/* Card Header: Institution First, Clean Logo & Understated Status */}
               <div className="flex items-start gap-3.5">
                 <InstitutionLogo
-                  src={edu.logo}
+                  src={logos.institutionLogo}
                   name={edu.institution}
                   fallbackCode="ED"
                   size="md"
-                  className="transition-transform duration-300"
+                  className="!h-12 !w-12 !min-w-12 !max-w-12 rounded-xl p-1.5 shadow-2xs transition-transform duration-300"
                   style={{
                     transform: `scale(${logoScale})`,
                   }}
@@ -440,16 +484,34 @@ export function AcademicJourneySection() {
                 </div>
               </div>
 
-              {/* Major / Program & Degree */}
-              <div className="mt-4 pt-3.5 border-t border-line/60 dark:border-line/40">
-                <h4 className="font-display text-sm sm:text-base font-bold text-ink">
-                  {edu.program}
-                </h4>
-                {edu.degree && (
-                  <p className="mt-0.5 text-xs text-muted font-medium">
-                    {edu.degree}
-                  </p>
+              {/* Major / Program & Degree paired with Department/Program Logo */}
+              <div className="mt-4 pt-3.5 border-t border-line/60 dark:border-line/40 flex items-center gap-3">
+                {logos.programLogo && (
+                  <span
+                    className="inline-flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-line/70 bg-white p-1.5 shadow-2xs dark:border-white/15 dark:bg-white/95"
+                    title={edu.program}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={logos.programLogo}
+                      alt={`Logo ${edu.program}`}
+                      width={40}
+                      height={40}
+                      decoding="async"
+                      className="h-full w-full object-contain"
+                    />
+                  </span>
                 )}
+                <div className="min-w-0 flex-1">
+                  <h4 className="font-display text-sm sm:text-base font-bold text-ink leading-snug">
+                    {edu.program}
+                  </h4>
+                  {edu.degree && (
+                    <p className="mt-0.5 text-xs text-muted font-medium">
+                      {edu.degree}
+                    </p>
+                  )}
+                </div>
               </div>
 
               {/* Brief Description */}

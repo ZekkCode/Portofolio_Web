@@ -262,6 +262,7 @@ export type EducationItem = {
   desc?: string;
   descEn?: string;
   logo?: string;
+  programLogo?: string;
   website?: string;
   timelineYear?: number;
   showInTimeline?: boolean;
@@ -892,6 +893,8 @@ export const defaultEducation: EducationItem[] = [
         repo: "https://github.com/ZekkCode/OnlineTest-TOEFL_DPW",
       },
     ],
+    logo: "/images/academic/logo-utm.webp",
+    programLogo: "/images/academic/logo-tif-utm.webp",
     website: "https://www.trunojoyo.ac.id",
     published: true,
     sortOrder: 1,
@@ -927,6 +930,8 @@ export const defaultEducation: EducationItem[] = [
         desc: "Perancangan user flow dan prototipe interaktif high-fidelity dari awal hingga akhir menggunakan Figma.",
       },
     ],
+    logo: "/images/academic/logo-smkn-jetis.webp",
+    programLogo: "/images/academic/logo-multimedia-smkn-1-jetis.webp",
     website: "https://smkn1jetis.sch.id",
     published: true,
     sortOrder: 2,
@@ -1605,6 +1610,7 @@ export const normalizeConfig = (input: unknown): SiteConfig => {
       desc: typeof e.desc === "string" ? e.desc : "",
       descEn: typeof e.descEn === "string" ? e.descEn : undefined,
       logo: typeof e.logo === "string" ? e.logo : undefined,
+      programLogo: typeof e.programLogo === "string" ? e.programLogo : undefined,
       website: typeof e.website === "string" ? e.website : undefined,
       timelineYear: typeof e.timelineYear === "number" ? e.timelineYear : (typeof e.startYear === "number" ? e.startYear : undefined),
       showInTimeline: e.showInTimeline !== false,

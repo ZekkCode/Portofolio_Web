@@ -262,11 +262,18 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const publishedMeta = await fetchPublishedContentWithMeta();
+  // Fetch CMS config and GitHub public repo count in parallel so cold SSR never pays serial latency
+  const [publishedMeta, defaultGithubCount] = await Promise.all([
+    fetchPublishedContentWithMeta(),
+    fetchGitHubPublicReposCount("ZekkCode", 40),
+  ]);
   const config = publishedMeta.config;
-  const ghUsername = config.generalProfile?.githubUsername || "ZekkCode";
+  const ghUsername = (config.generalProfile?.githubUsername || "ZekkCode").trim();
   const ghFallback = config.stats?.githubReposCount || 40;
-  const liveGithubReposCount = await fetchGitHubPublicReposCount(ghUsername, ghFallback);
+  const liveGithubReposCount =
+    ghUsername.toLowerCase() === "zekkcode"
+      ? defaultGithubCount || ghFallback
+      : await fetchGitHubPublicReposCount(ghUsername, ghFallback);
   const publicBootstrapConfig = toPublicSiteConfig({
     ...config,
     stats: {

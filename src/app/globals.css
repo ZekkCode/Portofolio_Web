@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import "tailwindcss" source("../");
 @import "lenis/dist/lenis.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -242,6 +242,12 @@ html.dark .overflow-auto {
 .reveal-item.is-visible {
   opacity: 1;
   transform: translateY(0);
+}
+
+/* Defer offscreen layout/paint for heavy below-the-fold sections without affecting ScrollTrigger pin/scrub sections */
+.cv-section-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 560px;
 }
 
 /* ===========================================================

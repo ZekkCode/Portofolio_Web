@@ -146,8 +146,15 @@ function ScrollTriggerBridge() {
 
     let resizeObserver: ResizeObserver | null = null;
     if (typeof ResizeObserver !== "undefined" && document.body) {
+      let roInitialized = false;
       resizeObserver = new ResizeObserver(() => {
-        scheduleRefresh(false);
+        if (!roInitialized) {
+          roInitialized = true;
+          lastHeight = document.documentElement.scrollHeight;
+          lastWidth = window.innerWidth;
+          return;
+        }
+        scheduleRefresh(true);
       });
       resizeObserver.observe(document.body);
     }

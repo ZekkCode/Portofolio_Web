@@ -19,7 +19,7 @@ type PublishedContentCache = {
 };
 
 const GLOBAL_CACHE_KEY = "__zekkPublishedContentCache" as const;
-const MEMORY_TTL_MS = 120 * 1000;
+const MEMORY_TTL_MS = 300 * 1000; // 5 min fresh window; stale served instantly via SWR
 
 function getPublishedCache(): PublishedContentCache {
   const g = globalThis as typeof globalThis & {
@@ -46,15 +46,17 @@ export async function fetchPublishedContentWithMeta(options?: {
   const cache = getPublishedCache();
   const now = Date.now();
   const useLocalStore = shouldUseLocalRevisions();
+  const providerTag = useLocalStore ? "local-store" : "supabase";
+
   if (!options?.bypassCache && cache.snapshot && now - cache.timestamp < MEMORY_TTL_MS) {
     return {
       config: cache.snapshot,
       updatedAt: cache.updatedAt,
-      provider: useLocalStore ? "local-store" : "supabase",
+      provider: providerTag,
     };
   }
 
-  if (!options?.bypassCache && cache.inflight) {
+  if (!options?.bypassCache && !cache.snapshot && cache.inflight) {
     return cache.inflight;
   }
 
@@ -133,6 +135,24 @@ export async function fetchPublishedContentWithMeta(options?: {
 
   if (options?.bypassCache) {
     return runFetch();
+  }
+
+  // Stale-While-Revalidate: serve cached snapshot in 0ms and refresh in background
+  if (cache.snapshot) {
+    if (!cache.inflight) {
+      const bgPromise = runFetch().finally(() => {
+        if (cache.inflight === bgPromise) {
+          cache.inflight = null;
+        }
+      });
+      cache.inflight = bgPromise;
+      void bgPromise.catch(() => {});
+    }
+    return {
+      config: cache.snapshot,
+      updatedAt: cache.updatedAt,
+      provider: providerTag,
+    };
   }
 
   const promise = runFetch().finally(() => {

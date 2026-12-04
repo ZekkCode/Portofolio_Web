@@ -41,6 +41,8 @@ export async function fetchGitHubPublicReposCount(
     return existing.count;
   }
   if (existing?.inflight) {
+    // If we already have a previous cached value, serve it immediately (SWR) instead of blocking TTFB
+    if (existing.timestamp > 0) return existing.count;
     return existing.inflight;
   }
 
@@ -57,7 +59,7 @@ export async function fetchGitHubPublicReposCount(
 
       const res = await fetch(`https://api.github.com/users/${encodeURIComponent(cleanUser)}`, {
         headers,
-        signal: AbortSignal.timeout(1200),
+        signal: AbortSignal.timeout(500),
         next: { revalidate: 3600 },
       });
       if (!res.ok) {
@@ -90,6 +92,11 @@ export async function fetchGitHubPublicReposCount(
     timestamp: existing?.timestamp ?? 0,
     inflight: promise,
   });
+
+  // Stale-While-Revalidate: return stale cached count immediately without blocking SSR
+  if (existing && existing.timestamp > 0) {
+    return existing.count;
+  }
 
   return promise;
 }

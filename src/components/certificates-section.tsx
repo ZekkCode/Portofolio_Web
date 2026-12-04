@@ -109,7 +109,7 @@ export function CertificatesSection() {
   return (
     <section
       id="certificates"
-      className="relative z-[2] mx-auto w-full max-w-5xl scroll-mt-24 px-5 py-14 sm:py-20"
+      className="cv-section-auto relative z-[2] mx-auto w-full max-w-5xl scroll-mt-24 px-5 py-14 sm:py-20"
     >
       <div id="sertifikasi" className="absolute top-0 -mt-24" aria-hidden="true" />
       <ScrollReveal y={24}>

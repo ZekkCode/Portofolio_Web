@@ -421,7 +421,7 @@ function Stack() {
   }, [marqueeSeed, repeatCount]);
 
   return (
-    <section id="stack" className="relative z-[2] mx-auto w-full max-w-5xl scroll-mt-24 px-4 sm:px-5 py-10 sm:py-20">
+    <section id="stack" className="cv-section-auto relative z-[2] mx-auto w-full max-w-5xl scroll-mt-24 px-4 sm:px-5 py-10 sm:py-20">
       <div id="tech-stack" className="absolute top-0 -mt-24" aria-hidden="true" />
       <ScrollReveal y={24}>
         <SectionTitle
@@ -719,7 +719,7 @@ function Contact() {
   return (
     <section
       id="kontak"
-      className="relative z-[2] mx-auto w-full max-w-5xl scroll-mt-24 px-4 sm:px-5 py-8 sm:py-20 pb-20 sm:pb-28"
+      className="cv-section-auto relative z-[2] mx-auto w-full max-w-5xl scroll-mt-24 px-4 sm:px-5 py-8 sm:py-20 pb-20 sm:pb-28"
     >
       <div id="contact" className="absolute top-0 -mt-24" aria-hidden="true" />
       <ScrollReveal y={24} className="w-full min-w-0">

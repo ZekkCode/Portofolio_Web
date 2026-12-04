@@ -263,10 +263,6 @@ export function BuddyChat({
   const handleQuickAction = async (action: QuickAction) => {
     if (isLoading) return;
 
-    if (action.target) {
-      scrollTo(action.target);
-    }
-
     setMessages((prev) => [
       ...prev,
       {
@@ -284,18 +280,6 @@ export function BuddyChat({
 
   const handleDynamicReply = async (text: string) => {
     if (isLoading) return;
-
-    // Check if reply maps to section navigation
-    const lower = text.toLowerCase();
-    if (lower.includes("proyek") || lower.includes("project")) {
-      scrollTo("#proyek");
-    } else if (lower.includes("cv") || lower.includes("resume")) {
-      scrollTo("#cv");
-    } else if (lower.includes("stack") || lower.includes("keahlian")) {
-      scrollTo("#stack");
-    } else if (lower.includes("kontak") || lower.includes("contact") || lower.includes("touch")) {
-      scrollTo("#kontak");
-    }
 
     setMessages((prev) => [
       ...prev,

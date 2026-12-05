@@ -2,19 +2,25 @@
 
 import { useEffect, useState } from "react";
 
+// Persists across client-side App Router navigations (e.g. /projects -> / or /cv -> /),
+// while resetting naturally on first visit or hard browser refresh (F5).
+let hasBootedOnce = false;
+
 /**
- * Lightweight GPU-only initial loading curtain for the Home page.
- * Masks the brief hydration + font + GSAP ScrollTrigger settle window on hard refresh
- * so visitors never touch a half-hydrated page, then fades out smoothly and unmounts
- * completely (0 residual DOM nodes). Underlying SSR HTML stays untouched for SEO/crawlers.
+ * Smart GPU-only initial loading curtain for the Home page.
+ * Shows only on initial page load / hard refresh to smooth over hydration + font settle,
+ * skips instantaneously on subsequent client-side returns, and unmounts completely (0 residual DOM nodes).
  */
 export function InitialLoader() {
-  const [phase, setPhase] = useState<"visible" | "fading" | "gone">("visible");
+  const [phase, setPhase] = useState<"visible" | "fading" | "gone">(() =>
+    hasBootedOnce ? "gone" : "visible"
+  );
 
   useEffect(() => {
     if (typeof window === "undefined") return;
 
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+    if (hasBootedOnce || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      hasBootedOnce = true;
       setPhase("gone");
       return;
     }
@@ -25,16 +31,17 @@ export function InitialLoader() {
     let minTimer: ReturnType<typeof setTimeout> | null = null;
     let fadeTimer: ReturnType<typeof setTimeout> | null = null;
     const mountedAt = performance.now();
-    const MIN_VISIBLE_MS = 480;
-    const MAX_WAIT_MS = 1100;
+    const MIN_VISIBLE_MS = 240;
+    const MAX_WAIT_MS = 750;
 
     const beginFade = () => {
       if (cancelled) return;
       cancelled = true;
+      hasBootedOnce = true;
       setPhase("fading");
       fadeTimer = setTimeout(() => {
         setPhase("gone");
-      }, 320);
+      }, 240);
     };
 
     const scheduleAfterSettle = () => {
@@ -53,14 +60,12 @@ export function InitialLoader() {
       });
     };
 
-    // Hard failsafe so the overlay can never get stuck on slow connections
     const failsafeTimer = setTimeout(beginFade, MAX_WAIT_MS);
 
-    // Wait for fonts (capped at 450ms) and document load, then 2 clean animation frames
     const fontReady = document.fonts?.ready
       ? Promise.race([
           document.fonts.ready.catch(() => undefined),
-          new Promise<void>((resolve) => setTimeout(resolve, 450)),
+          new Promise<void>((resolve) => setTimeout(resolve, 300)),
         ])
       : Promise.resolve();
 
@@ -69,7 +74,7 @@ export function InitialLoader() {
         ? Promise.resolve()
         : new Promise<void>((resolve) => {
             window.addEventListener("load", () => resolve(), { once: true });
-            setTimeout(resolve, 550);
+            setTimeout(resolve, 400);
           });
 
     Promise.all([fontReady, docReady]).then(() => {
@@ -94,12 +99,12 @@ export function InitialLoader() {
     <div
       data-initial-loader={phase}
       aria-hidden="true"
-      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[var(--bg-page)] transition-opacity duration-300 ease-out ${
+      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[var(--bg-page)] transition-opacity duration-240 ease-out ${
         isFading ? "opacity-0 pointer-events-none" : "opacity-100"
       }`}
     >
       <div
-        className={`flex flex-col items-center gap-4 transition-transform duration-300 ease-out ${
+        className={`flex flex-col items-center gap-4 transition-transform duration-240 ease-out ${
           isFading ? "scale-[0.97]" : "scale-100"
         }`}
       >

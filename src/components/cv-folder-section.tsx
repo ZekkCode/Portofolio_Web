@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type ComponentProps } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
+import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "next-themes";
 import { useMounted } from "@/lib/use-mounted";
@@ -18,7 +19,7 @@ import {
   getPublishedSectionMeta,
 } from "@/lib/content/selectors";
 import { resolveCvDocumentInfo, summarizeCvCollection } from "@/lib/content/cv-documents";
-import { ArrowUpRight, FileText } from "lucide-react";
+import { ArrowRight, ArrowUpRight, FileText } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -430,13 +431,22 @@ export function CvFolderSection() {
               {cvSettings.folderHint}
             </p>
           )}
-          {cvSettings.allowDownload !== false && cvDocs[0]?.pdfUrl && (
-            <div className="mt-2.5 flex justify-center">
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/cv"
+              className="group inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-brand/30 bg-brand/5 px-5 py-2.5 text-xs sm:text-sm font-semibold text-brand transition-all duration-150 hover:bg-brand hover:text-white active:scale-[0.98] motion-reduce:transform-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 dark:border-blue-400/30 dark:bg-blue-500/10 dark:text-blue-400 dark:hover:bg-blue-600 dark:hover:text-white"
+            >
+              <span>
+                {locale === "en" ? "Open Full CV Page" : "Buka Halaman CV Lengkap"}
+              </span>
+              <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transform-none" />
+            </Link>
+            {cvSettings.allowDownload !== false && cvDocs[0]?.pdfUrl && (
               <a
                 href={cvDocs[0].pdfUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:underline dark:text-blue-400"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-line/80 bg-white/70 px-4 py-2.5 text-xs font-semibold text-ink transition-colors hover:border-brand/40 hover:text-brand dark:border-line/50 dark:bg-[#111422]/70 dark:text-slate-200 dark:hover:text-blue-400"
               >
                 <FileText className="size-3.5" />
                 <span>
@@ -445,8 +455,8 @@ export function CvFolderSection() {
                 </span>
                 <ArrowUpRight className="size-3.5" />
               </a>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       )}
 

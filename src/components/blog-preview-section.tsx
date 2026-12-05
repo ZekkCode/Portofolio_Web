@@ -67,19 +67,36 @@ export function BlogPreviewSection() {
   }, [blog?.manualPosts, blog?.syncedPosts]);
 
   const [externalSynced, setExternalSynced] = useState<BlogPost[] | undefined>(undefined);
-  const [isLoadingFeed, setIsLoadingFeed] = useState<boolean>(
-    () =>
-      blog?.visible !== false &&
-      blog?.published !== false &&
-      effectiveMode !== "manual" &&
-      !hasInitialCachedPosts
-  );
+  const [sectionNear, setSectionNear] = useState(false);
+  const [isLoadingFeed, setIsLoadingFeed] = useState<boolean>(false);
   const [syncFetchStatus, setSyncFetchStatus] = useState<BlogSyncStatus>(resolvedMeta.status);
   const [imageErrors, setImageErrors] = useState<Record<string, boolean>>({});
   const [currentBlogIndex, setCurrentBlogIndex] = useState(0);
 
+  const sectionRef = useRef<HTMLElement | null>(null);
   const touchStartXRef = useRef<number | null>(null);
   const touchStartYRef = useRef<number | null>(null);
+
+  // Defer /api/blog-feed network request until the visitor scrolls near the blog section
+  useEffect(() => {
+    if (sectionNear || typeof window === "undefined") return;
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setSectionNear(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setSectionNear(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "400px 0px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [sectionNear]);
 
   useEffect(() => {
     if (blog?.visible === false || blog?.published === false) return;
@@ -89,6 +106,7 @@ export function BlogPreviewSection() {
       setSyncFetchStatus(resolvedMeta.status);
       return;
     }
+    if (!sectionNear) return;
 
     let active = true;
     if (!hasInitialCachedPosts) {
@@ -97,7 +115,7 @@ export function BlogPreviewSection() {
 
     async function loadLatestPosts() {
       try {
-        const res = await fetch("/api/blog-feed", { cache: "no-store" });
+        const res = await fetch("/api/blog-feed");
         const data = await res.json();
         if (!active) return;
 
@@ -132,7 +150,7 @@ export function BlogPreviewSection() {
     return () => {
       active = false;
     };
-  }, [blog?.visible, blog?.published, effectiveMode, blog?.feedUrl, blog?.displayCount, resolvedMeta.status]);
+  }, [blog?.visible, blog?.published, effectiveMode, blog?.feedUrl, blog?.displayCount, resolvedMeta.status, sectionNear, hasInitialCachedPosts]);
 
   const posts = useMemo(() => {
     const asConfig =
@@ -249,6 +267,7 @@ export function BlogPreviewSection() {
 
   return (
     <section
+      ref={sectionRef}
       id="blog"
       className="relative z-[2] mx-auto w-full max-w-5xl scroll-mt-24 px-5 py-14 sm:py-20"
       aria-label={sectionTitle}

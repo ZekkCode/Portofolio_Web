@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import "@/lib/i18n";
 import { LanyardStage } from "@/components/lanyard-stage";
@@ -40,12 +41,25 @@ import { AcademicJourneySection } from "@/components/academic-journey-section";
 import { InitialLoader } from "@/components/initial-loader";
 import { AchievementsSection } from "@/components/achievements-section";
 import { ServicesSection } from "@/components/services-section";
-import { CvFolderSection } from "@/components/cv-folder-section";
-import { ProjectsSection } from "@/components/projects-section";
-import { BlogPreviewSection } from "@/components/blog-preview-section";
-import { CertificatesSection } from "@/components/certificates-section";
-import { FaqSection } from "@/components/faq-section";
-import { ContactForm } from "@/components/contact-form";
+
+const CvFolderSection = dynamic(
+  () => import("@/components/cv-folder-section").then((m) => m.CvFolderSection)
+);
+const ProjectsSection = dynamic(
+  () => import("@/components/projects-section").then((m) => m.ProjectsSection)
+);
+const BlogPreviewSection = dynamic(
+  () => import("@/components/blog-preview-section").then((m) => m.BlogPreviewSection)
+);
+const CertificatesSection = dynamic(
+  () => import("@/components/certificates-section").then((m) => m.CertificatesSection)
+);
+const FaqSection = dynamic(
+  () => import("@/components/faq-section").then((m) => m.FaqSection)
+);
+const ContactForm = dynamic(
+  () => import("@/components/contact-form").then((m) => m.ContactForm)
+);
 
 const DynamicShapeGrid = dynamic(() => import("@/components/shape-grid"), {
   ssr: false,
@@ -128,6 +142,30 @@ function Header() {
             Portfolio Website
           </span>
         </SmoothNavLink>
+
+        <nav
+          aria-label={locale === "en" ? "Primary Pages" : "Halaman Utama"}
+          className="hidden md:flex items-center gap-1"
+        >
+          <Link
+            href="/projects"
+            className="rounded-lg px-3 py-1.5 text-xs font-semibold text-muted transition-colors hover:bg-surface hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          >
+            {locale === "en" ? "Projects" : "Proyek"}
+          </Link>
+          <Link
+            href="/certificates"
+            className="rounded-lg px-3 py-1.5 text-xs font-semibold text-muted transition-colors hover:bg-surface hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          >
+            {locale === "en" ? "Certificates" : "Sertifikat"}
+          </Link>
+          <Link
+            href="/cv"
+            className="rounded-lg px-3 py-1.5 text-xs font-semibold text-muted transition-colors hover:bg-surface hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          >
+            CV
+          </Link>
+        </nav>
 
         <div className="flex items-center gap-2 sm:gap-2.5">
           <LanguageToggle />

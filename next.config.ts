@@ -65,6 +65,10 @@ const nextConfig: NextConfig = {
         source: "/portofolio",
         destination: "/projects",
       },
+      {
+        source: "/resume",
+        destination: "/cv",
+      },
     ];
   },
   images: {

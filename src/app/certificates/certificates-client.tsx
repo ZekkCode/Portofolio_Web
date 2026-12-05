@@ -126,6 +126,24 @@ export function CertificatesClient() {
             <span>{isEn ? "Back to Portfolio" : "Kembali ke Beranda"}</span>
           </Link>
 
+          <nav aria-label={isEn ? "Portfolio Pages" : "Halaman Portofolio"} className="hidden md:flex items-center gap-1">
+            <Link
+              href="/projects"
+              className="rounded-lg px-3 py-1.5 text-xs font-semibold text-muted transition-colors hover:bg-surface hover:text-ink"
+            >
+              {isEn ? "Projects" : "Proyek"}
+            </Link>
+            <span className="rounded-lg bg-brand/10 px-3 py-1.5 text-xs font-semibold text-brand dark:bg-blue-500/15 dark:text-blue-400">
+              {isEn ? "Certificates" : "Sertifikat"}
+            </span>
+            <Link
+              href="/cv"
+              className="rounded-lg px-3 py-1.5 text-xs font-semibold text-muted transition-colors hover:bg-surface hover:text-ink"
+            >
+              CV
+            </Link>
+          </nav>
+
           <div className="flex items-center gap-2 sm:gap-3">
             <span className="hidden sm:inline-block font-display text-xs font-bold uppercase tracking-wider text-muted">
               {pubProfile.name}

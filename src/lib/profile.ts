@@ -832,6 +832,7 @@ export const profile = {
       { label: "Behance", href: "https://www.behance.net/zakariamp" },
       { label: "LinkedIn", href: "https://www.linkedin.com/in/zakariamp" },
       { label: "Trakteer", href: "https://trakteer.id/zakariamp" },
+      { label: "Google Scholar", href: "https://scholar.google.com/citations?user=nhYCbGEAAAAJ" },
     ],
   },
 } as const;

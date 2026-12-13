@@ -1,9 +1,13 @@
 # ZekkTech · Portfolio
 
+## English Summary
+
+This is the personal portfolio website of Zakaria Mujur Prasetyo, a UI/UX Designer and Frontend Developer, live at [zakariamp.my.id](https://zakariamp.my.id). It showcases UI/UX, graphic design, and frontend development work for visitors, collaborators, and prospective clients. The site is built with Next.js, React, TypeScript, and Tailwind CSS.
+
 Portfolio profesional interaktif untuk **Zakaria Mujur Prasetyo (ZekkTech)**.
 Dibangun dengan Next.js 16 (App Router, Turbopack) + React 19 + Tailwind CSS v4 + TypeScript.
 
-- **Website Resmi**: [https://zekktech.biz.id](https://zekktech.biz.id)
+- **Website Resmi**: [https://zakariamp.my.id](https://zakariamp.my.id)
 - **Repositori GitHub**: [https://github.com/ZekkCode/Portofolio_Web.git](https://github.com/ZekkCode/Portofolio_Web.git)
 
 ---
@@ -62,6 +66,10 @@ node scripts/check.mjs
 
 ---
 
-## Lisensi
 
-Proyek ini dilisensikan di bawah [MIT License](./LICENSE). Hak cipta konten portofolio milik Zakaria Mujur Prasetyo.
+
+---
+
+## License
+
+All Rights Reserved — see [LICENSE](./LICENSE). This repository is shared for portfolio viewing and evaluation only; copying, modification, distribution, sublicensing, selling, redeployment, or commercial use requires prior written permission from Zakaria Mujur Prasetyo.

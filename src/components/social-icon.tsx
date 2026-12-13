@@ -1,5 +1,5 @@
 import React from "react";
-import { Globe } from "lucide-react";
+import { Globe, GraduationCap } from "lucide-react";
 
 export function SocialIcon({
   label,
@@ -97,6 +97,10 @@ export function SocialIcon({
     );
   }
 
+  if (norm.includes("scholar")) {
+    return <GraduationCap className={className} aria-hidden="true" />;
+  }
+
   // Graceful fallback for any other social link
   return <Globe className={className} aria-hidden="true" />;
 }
@@ -121,6 +125,9 @@ export function getSocialHoverClasses(label: string): string {
   }
   if (norm.includes("trakteer")) {
     return "hover:text-[#BE1E2D] dark:hover:text-[#f87171] hover:bg-[#BE1E2D]/10 hover:border-[#BE1E2D]/30";
+  }
+  if (norm.includes("scholar")) {
+    return "hover:text-[#4285F4] hover:bg-[#4285F4]/10 hover:border-[#4285F4]/30";
   }
   if (norm.includes("twitter") || norm.includes("x.com") || norm === "x") {
     return "hover:text-black dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 hover:border-black/20 dark:hover:border-white/20";

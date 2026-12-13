@@ -700,6 +700,7 @@ export const defaultGeneralProfile: GeneralProfileConfig = {
     { id: "soc-4", platform: "behance", label: "Behance", href: "https://www.behance.net/zakariamp", visible: true, sortOrder: 4, showInContact: true, showInFooter: true },
     { id: "soc-5", platform: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com/in/zakariamp", visible: true, sortOrder: 5, showInContact: true, showInFooter: false },
     { id: "soc-6", platform: "trakteer", label: "Trakteer", href: "https://trakteer.id/zakariamp", visible: true, sortOrder: 6, showInContact: true, showInFooter: false },
+    { id: "soc-7", platform: "google-scholar", label: "Google Scholar", href: "https://scholar.google.com/citations?user=nhYCbGEAAAAJ", visible: true, sortOrder: 7, showInContact: true, showInFooter: true },
   ],
 };
 

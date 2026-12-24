@@ -7,11 +7,6 @@ export const metadata: Metadata = {
     "Katalog portofolio proyek perangkat lunak, antarmuka web modern, dan sistem rekayasa interaktif Zakaria Mujur Prasetyo.",
   alternates: {
     canonical: "/projects",
-    languages: {
-      "id-ID": "/projects?lang=id",
-      "en-US": "/projects?lang=en",
-      "x-default": "/projects",
-    },
   },
   openGraph: {
     title: "Proyek & Portofolio | Zakaria Mujur Prasetyo",

@@ -110,11 +110,6 @@ export async function generateMetadata({
     description,
     alternates: {
       canonical: detailPath,
-      languages: {
-        "id-ID": `${detailPath}?lang=id`,
-        "en-US": `${detailPath}?lang=en`,
-        "x-default": detailPath,
-      },
     },
     openGraph: {
       title,

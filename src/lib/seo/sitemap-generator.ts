@@ -130,33 +130,24 @@ ${subSitemaps
 
 /**
  * 2. SUB-SITEMAP MAIN (sitemap-main.xml)
- * Hanya berisi URL HTML kanonikal nyata (/, /?lang=id, /?lang=en, /projects, /certificates).
- * Setiap entri memakai hreflang varian bahasanya sendiri.
+ * Hanya berisi URL yang canonical-nya menunjuk ke dirinya sendiri. /?lang=id tidak masuk karena
+ * canonical-nya "/", dan hanya beranda yang punya hreflang karena halaman lain ber-canonical tunggal.
  */
 export function buildMainSitemapXml(baseUrl: string, _config: SiteConfig, lastMod: string): string {
   const cleanMod = toValidW3cLastMod(lastMod, new Date().toISOString());
-  const homeAlternates = {
-    id: encodeSafeSitemapUri(`${baseUrl}/?lang=id`),
-    en: encodeSafeSitemapUri(`${baseUrl}/?lang=en`),
-    def: encodeSafeSitemapUri(`${baseUrl}/`),
-  };
-  const projectsAlternates = {
-    id: encodeSafeSitemapUri(`${baseUrl}/projects?lang=id`),
-    en: encodeSafeSitemapUri(`${baseUrl}/projects?lang=en`),
-    def: encodeSafeSitemapUri(`${baseUrl}/projects`),
-  };
-  const certificatesAlternates = {
-    id: encodeSafeSitemapUri(`${baseUrl}/certificates?lang=id`),
-    en: encodeSafeSitemapUri(`${baseUrl}/certificates?lang=en`),
-    def: encodeSafeSitemapUri(`${baseUrl}/certificates`),
-  };
+  const homeUrl = encodeSafeSitemapUri(`${baseUrl}/`);
+  const homeEnUrl = encodeSafeSitemapUri(`${baseUrl}/?lang=en`);
+  const homeAlternates = `
+    <xhtml:link rel="alternate" hreflang="id-ID" href="${xmlEscape(homeUrl)}"/>
+    <xhtml:link rel="alternate" hreflang="en-US" href="${xmlEscape(homeEnUrl)}"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="${xmlEscape(homeUrl)}"/>`;
 
   const urls = [
-    { loc: homeAlternates.def, priority: "1.0", changefreq: "weekly", alternates: homeAlternates },
-    { loc: homeAlternates.id, priority: "0.9", changefreq: "weekly", alternates: homeAlternates },
-    { loc: homeAlternates.en, priority: "0.9", changefreq: "weekly", alternates: homeAlternates },
-    { loc: certificatesAlternates.def, priority: "0.9", changefreq: "weekly", alternates: certificatesAlternates },
-    { loc: projectsAlternates.def, priority: "0.9", changefreq: "weekly", alternates: projectsAlternates },
+    { loc: homeUrl, priority: "1.0", changefreq: "weekly", alternates: homeAlternates },
+    { loc: homeEnUrl, priority: "0.9", changefreq: "weekly", alternates: homeAlternates },
+    { loc: encodeSafeSitemapUri(`${baseUrl}/projects`), priority: "0.9", changefreq: "weekly", alternates: "" },
+    { loc: encodeSafeSitemapUri(`${baseUrl}/certificates`), priority: "0.9", changefreq: "weekly", alternates: "" },
+    { loc: encodeSafeSitemapUri(`${baseUrl}/cv`), priority: "0.8", changefreq: "monthly", alternates: "" },
   ];
 
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -168,10 +159,7 @@ ${urls
     <loc>${xmlEscape(u.loc)}</loc>
     <lastmod>${xmlEscape(cleanMod)}</lastmod>
     <changefreq>${u.changefreq}</changefreq>
-    <priority>${u.priority}</priority>
-    <xhtml:link rel="alternate" hreflang="id-ID" href="${xmlEscape(u.alternates.id)}"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="${xmlEscape(u.alternates.en)}"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="${xmlEscape(u.alternates.def)}"/>
+    <priority>${u.priority}</priority>${u.alternates}
   </url>`
   )
   .join("\n")}
@@ -190,7 +178,7 @@ export function buildServicesSitemapXml(baseUrl: string, config: SiteConfig, las
  * 4. SUB-SITEMAP PROJECTS (sitemap-projects.xml)
  * Menampilkan studi kasus proyek terpublikasi beserta lampiran gambar tanpa duplikasi #proyek.
  * Setiap proyek terpublikasi juga terdaftar sebagai URL detail /projects/[slug] dengan
- * hreflang varian bahasanya dan cover sebagai gambar.
+ * cover sebagai gambar.
  */
 export function buildProjectsSitemapXml(baseUrl: string, config: SiteConfig, lastMod: string): string {
   const cleanMod = toValidW3cLastMod(lastMod, new Date().toISOString());
@@ -210,8 +198,6 @@ export function buildProjectsSitemapXml(baseUrl: string, config: SiteConfig, las
     const detailUrl = encodeSafeSitemapUri(`${baseUrl}/projects/${slug}`);
     return {
       loc: detailUrl,
-      id: encodeSafeSitemapUri(`${baseUrl}/projects/${slug}?lang=id`),
-      en: encodeSafeSitemapUri(`${baseUrl}/projects/${slug}?lang=en`),
       image:
         p.image && !p.image.startsWith("data:")
           ? {
@@ -254,10 +240,7 @@ export function buildProjectsSitemapXml(baseUrl: string, config: SiteConfig, las
     <loc>${xmlEscape(entry.loc)}</loc>
     <lastmod>${xmlEscape(cleanMod)}</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="id-ID" href="${xmlEscape(entry.id)}"/>
-    <xhtml:link rel="alternate" hreflang="en-US" href="${xmlEscape(entry.en)}"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="${xmlEscape(entry.loc)}"/>${
+    <priority>0.8</priority>${
       entry.image
         ? `
     <image:image>

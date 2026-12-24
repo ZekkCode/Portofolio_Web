@@ -7,6 +7,7 @@ import { AdaptivePerformanceProvider } from "@/lib/device-performance";
 import { BuddyClient } from "@/components/buddy/buddy-client";
 import { GlobalClickSound } from "@/components/global-click-sound";
 import { profile } from "@/lib/profile";
+import { FOUNDER_JOB_TITLES, buildBusinessJsonLd, businesses } from "@/lib/businesses";
 import { resolveSafeHostContext } from "@/lib/seo/allowed-hosts";
 import { fetchPublishedContent, fetchPublishedContentWithMeta } from "@/lib/content/public-content";
 import { toPublicSiteConfig } from "@/lib/content/public-config-sanitizer";
@@ -339,7 +340,6 @@ export default async function RootLayout({
       "https://trunojoyoac.academia.edu/ZakariaPrasetyo",
       "https://www.kaggle.com/zakariamujurprasetyo",
       "https://www.pinterest.com/zakariamp/",
-      "https://dribbble.com/zakariamp",
       "https://codepen.io/zakariamp",
       "https://gitlab.com/zakariamp",
       "https://stackoverflow.com/users/33332144/zakariamp",
@@ -412,7 +412,8 @@ export default async function RootLayout({
         alternateName: [pub.nickname, brand, config.profileCard?.handle || "zekksparow"],
         url: siteUrl,
         image: [absolutePortraitUrl, absoluteOgImage],
-        jobTitle: seo.personJobTitle || pub.roles,
+        jobTitle: FOUNDER_JOB_TITLES,
+        worksFor: businesses.map((b) => ({ "@id": b.schemaId })),
         description: bioIntro,
         gender: "Male",
         email,
@@ -428,6 +429,7 @@ export default async function RootLayout({
         ...(credentials.length > 0 ? { hasCredential: credentials } : {}),
         sameAs: sameAsUrls,
       },
+      ...buildBusinessJsonLd(`${siteUrl}/#person`),
       {
         "@type": "ProfilePage",
         "@id": `${siteUrl}/#profilepage`,

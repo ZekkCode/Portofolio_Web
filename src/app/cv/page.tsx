@@ -7,11 +7,6 @@ export const metadata: Metadata = {
     "Lihat dan unduh Curriculum Vitae (CV ATS) Zakaria Mujur Prasetyo sesuai fokus peran: UI/UX Designer, Desainer Grafis, Frontend Developer, dan IT Support.",
   alternates: {
     canonical: "/cv",
-    languages: {
-      "id-ID": "/cv?lang=id",
-      "en-US": "/cv?lang=en",
-      "x-default": "/cv",
-    },
   },
   openGraph: {
     title: "CV & Berkas Karir | Zakaria Mujur Prasetyo",

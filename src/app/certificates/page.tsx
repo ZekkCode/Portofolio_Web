@@ -7,11 +7,6 @@ export const metadata: Metadata = {
     "Direktori 53 sertifikasi profesional dan kredensial teknis Zakaria Mujur Prasetyo di bidang IT Support, Frontend, UI/UX, dan Jaringan Komputer.",
   alternates: {
     canonical: "/certificates",
-    languages: {
-      "id-ID": "/certificates?lang=id",
-      "en-US": "/certificates?lang=en",
-      "x-default": "/certificates",
-    },
   },
   openGraph: {
     title: "Sertifikasi & Kredensial | Zakaria Mujur Prasetyo",

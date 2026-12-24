@@ -248,9 +248,15 @@ export function BlogPreviewSection() {
           data-blog-state="never"
           className="rounded-2xl border border-line/60 bg-white/60 p-10 text-center text-xs text-muted dark:border-line/40 dark:bg-[#111422]/60"
         >
-          {isEn
-            ? "Blog feed has not been synced yet and no manual articles are published."
-            : "Sumber blog belum pernah disinkronkan dan belum ada artikel manual yang dipublikasikan."}
+          <a
+            href={blogUrl}
+            target="_blank"
+            rel="noopener"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline dark:text-blue-400"
+          >
+            <span>{isEn ? "Read articles on the ZekkTech blog" : "Baca artikel di blog ZekkTech"}</span>
+            <ArrowUpRight className="size-3.5" aria-hidden="true" />
+          </a>
         </div>
       );
     }

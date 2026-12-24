@@ -730,9 +730,31 @@ export function getPublishedFooter(config?: Partial<SiteConfig>, locale: Locale 
   };
 }
 
+/**
+ * Teks SEO bawaan versi lama. Config yang tersimpan di CMS bisa masih memuat teks ini
+ * walau pemilik tidak pernah mengubahnya, jadi dianggap kosong agar bawaan terbaru dipakai.
+ */
+const LEGACY_DEFAULT_SEO_TEXT = new Set([
+  "Zakaria Mujur Prasetyo | UI/UX & Frontend Web (ZakariaMP)",
+  "Zakaria Mujur Prasetyo | UI/UX & Frontend Dev — ZakariaMP",
+  "Portofolio Zakaria Mujur Prasetyo (ZakariaMP), UI/UX Designer & Frontend Developer di Mojokerto. Merancang antarmuka Figma dan aplikasi web Next.js & TypeScript.",
+  "Portfolio of Zakaria Mujur Prasetyo (ZakariaMP), UI/UX Designer and Frontend Developer in Mojokerto. Designing Figma systems and Next.js TypeScript web apps.",
+]);
+
+function ownSeoText(value?: string): string | undefined {
+  return value && !LEGACY_DEFAULT_SEO_TEXT.has(value.trim()) ? value : undefined;
+}
+
 export function getPublishedSeo(config?: Partial<SiteConfig>, locale: Locale = "id"): SeoConfig {
   const isEn = locale === "en";
-  const raw = config?.seo || {};
+  const stored: Partial<SeoConfig> = config?.seo || {};
+  const raw = {
+    ...stored,
+    metaTitle: ownSeoText(stored.metaTitle),
+    metaTitleEn: ownSeoText(stored.metaTitleEn),
+    metaDesc: ownSeoText(stored.metaDesc),
+    metaDescEn: ownSeoText(stored.metaDescEn),
+  };
   const gp = config?.generalProfile;
   const fallbackTitle = isEn
     ? `${gp?.name || profile.name} | ${gp?.rolesEn || defaultSiteConfig.seo?.personJobTitle || "UI/UX & Frontend Dev"}`

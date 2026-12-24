@@ -32,6 +32,8 @@ import {
 } from "@/lib/content/selectors";
 import { getOtherToolsCategoryLabel } from "@/lib/content/tech-stack-categories";
 import { ArrowRight, ArrowUpRight, Mail } from "lucide-react";
+import { FounderBusinesses } from "@/components/founder-businesses";
+import { businesses } from "@/lib/businesses";
 import { AboutPersonaCard } from "@/components/about-persona-card";
 import { SocialIcon, getSocialHoverClasses } from "@/components/social-icon";
 import { AnimatedHeroTitle } from "@/components/animated-hero-title";
@@ -209,6 +211,22 @@ function Hero() {
             <p className="w-full text-base sm:text-lg font-semibold text-body">
               {pubProfile.roles || t("hero.roles")}
             </p>
+            <p className="w-full text-sm sm:text-base text-body">
+              Founder &amp; CEO{" "}
+              {businesses.map((b, idx) => (
+                <span key={b.id}>
+                  {idx > 0 && (locale === "en" ? " and " : " dan ")}
+                  <a
+                    href={b.url}
+                    target="_blank"
+                    rel="noopener"
+                    className="font-semibold text-brand hover:underline dark:text-blue-400"
+                  >
+                    {b.name}
+                  </a>
+                </span>
+              ))}
+            </p>
           </div>
 
           <div className="space-y-5 w-full max-w-xl mx-auto lg:mx-0">
@@ -368,6 +386,8 @@ function About() {
             <AboutPersonaCard />
           </Parallax>
         </div>
+
+        <FounderBusinesses locale={locale} />
 
         {/* Full-width Horizontal Career Experience Timeline (hidden cleanly when empty) */}
         {publishedExperience.length > 0 && (

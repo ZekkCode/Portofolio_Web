@@ -258,7 +258,9 @@ export function CertificatePreviewModal({
   const mounted = useMounted();
   const isOpen = Boolean(cert);
   const callbacksRef = useRef({ onClose, onPrev, onNext });
-  callbacksRef.current = { onClose, onPrev, onNext };
+  useEffect(() => {
+    callbacksRef.current = { onClose, onPrev, onNext };
+  }, [onClose, onPrev, onNext]);
 
   useEffect(() => {
     if (!isOpen) return;

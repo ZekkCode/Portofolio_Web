@@ -37,6 +37,29 @@ interface QuickAction {
   icon: React.ComponentType<{ className?: string }>;
 }
 
+function QuickActionButton({
+  action,
+  disabled,
+  onSelect,
+}: {
+  action: QuickAction;
+  disabled: boolean;
+  onSelect: (query: string) => void;
+}) {
+  const Icon = action.icon;
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={() => onSelect(action.query)}
+      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-line/70 bg-white px-2.5 py-1.5 text-xs sm:text-[11px] font-medium text-ink transition-all hover:border-brand/50 hover:bg-brand/5 hover:text-brand disabled:opacity-50 dark:border-line/40 dark:bg-slate-800/90 dark:text-slate-200 dark:hover:border-blue-400 dark:hover:text-blue-300 shadow-2xs active:scale-95 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+    >
+      <Icon className="size-3.5 text-brand dark:text-blue-400 shrink-0" aria-hidden="true" />
+      <span className="truncate">{action.label}</span>
+    </button>
+  );
+}
+
 export function BuddyChat({
   isOpen,
   deviceMode,
@@ -260,24 +283,6 @@ export function BuddyChat({
     }
   };
 
-  const handleQuickAction = async (action: QuickAction) => {
-    if (isLoading) return;
-
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: `user-${Date.now()}`,
-        sender: "user",
-        text: action.query,
-        timestamp: Date.now(),
-      },
-    ]);
-
-    scrollChatToBottom();
-    await onSendMessage(action.query);
-    scrollChatToBottom();
-  };
-
   const handleDynamicReply = async (text: string) => {
     if (isLoading) return;
 
@@ -454,21 +459,14 @@ export function BuddyChat({
                     <span className="truncate">{q}</span>
                   </button>
                 ))
-              : quickActions.map((action) => {
-                  const Icon = action.icon;
-                  return (
-                    <button
-                      key={action.id}
-                      type="button"
-                      disabled={isLoading}
-                      onClick={() => handleQuickAction(action)}
-                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-line/70 bg-white px-2.5 py-1.5 text-xs sm:text-[11px] font-medium text-ink transition-all hover:border-brand/50 hover:bg-brand/5 hover:text-brand disabled:opacity-50 dark:border-line/40 dark:bg-slate-800/90 dark:text-slate-200 dark:hover:border-blue-400 dark:hover:text-blue-300 shadow-2xs active:scale-95 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-                    >
-                      <Icon className="size-3.5 text-brand dark:text-blue-400 shrink-0" aria-hidden="true" />
-                      <span className="truncate">{action.label}</span>
-                    </button>
-                  );
-                })}
+              : quickActions.map((action) => (
+                  <QuickActionButton
+                    key={action.id}
+                    action={action}
+                    disabled={isLoading}
+                    onSelect={handleDynamicReply}
+                  />
+                ))}
           </div>
         </div>
 

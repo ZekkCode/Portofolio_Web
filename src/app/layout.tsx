@@ -344,7 +344,6 @@ export default async function RootLayout({
       "https://gitlab.com/zakariamp",
       "https://stackoverflow.com/users/33332144/zakariamp",
       "https://www.producthunt.com/@zakariamp",
-      "https://peerlist.io/zakariamp",
       "https://daily.dev/zakariamp",
       "https://replit.com/@zakariamp",
       "https://www.deviantart.com/zakariamp",

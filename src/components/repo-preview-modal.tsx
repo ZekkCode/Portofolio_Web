@@ -24,7 +24,9 @@ export function RepoPreviewModal({ project, isOpen, onClose }: RepoPreviewModalP
   const mounted = useMounted();
   const lenis = useLenis();
   const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   const [copied, setCopied] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState<number>(0);

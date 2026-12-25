@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import { fetchPublishedContent } from "@/lib/content/public-content";
+import { fetchPublishedContentFast } from "@/lib/content/public-content";
 import { buildProjectsSitemapXml, getSafeLastMod, resolveSitemapBaseUrl } from "@/lib/seo/sitemap-generator";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
-  const config = await fetchPublishedContent();
+  const config = await fetchPublishedContentFast(4000);
   const baseUrl = resolveSitemapBaseUrl(request, config);
   const lastMod = getSafeLastMod(config);
   const xml = buildProjectsSitemapXml(baseUrl, config, lastMod);

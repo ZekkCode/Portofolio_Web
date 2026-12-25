@@ -174,7 +174,7 @@ export async function fetchPublishedContent(): Promise<SiteConfig> {
 }
 
 /**
- * Mengambil konfigurasi terpublikasi dengan batas waktu cepat untuk endpoint crawler (/robots.txt)
+ * Mengambil konfigurasi terpublikasi dengan batas waktu untuk endpoint crawler (/robots.txt dan sitemap)
  * agar cold-start database tidak pernah memicu timeout pada Googlebot atau Lighthouse.
  */
 export async function fetchPublishedContentFast(timeoutMs = 250): Promise<SiteConfig> {

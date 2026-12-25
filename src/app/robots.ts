@@ -45,6 +45,5 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
       },
     ],
     sitemap: allowRoot ? [`${baseUrl}/sitemap.xml`] : [],
-    ...(allowRoot ? { host: baseUrl } : {}),
   };
 }

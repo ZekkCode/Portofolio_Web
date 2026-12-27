@@ -1,14 +1,14 @@
 import { ArrowUpRight } from "lucide-react";
 import { businesses } from "@/lib/businesses";
 
-/** Dua usaha yang didirikan Zakaria, tampil di seksi Tentang. */
-export function FounderBusinesses({ locale }: { locale: "id" | "en" }) {
+/** Dua layanan yang dikelola Zakaria, tampil di seksi Tentang. */
+export function BusinessCards({ locale }: { locale: "id" | "en" }) {
   const isEn = locale === "en";
 
   return (
     <div id="usaha" className="scroll-mt-24 border-t border-line/60 pt-10 sm:pt-12 dark:border-line/40">
       <h3 className="font-display text-lg sm:text-xl font-bold tracking-tight text-ink">
-        {isEn ? "Businesses I founded" : "Usaha yang saya dirikan"}
+        {isEn ? "What I manage" : "Yang saya kelola"}
       </h3>
       <ul className="mt-5 grid gap-4 sm:grid-cols-2">
         {businesses.map((b) => (

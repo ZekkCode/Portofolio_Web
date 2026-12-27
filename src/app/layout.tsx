@@ -7,7 +7,7 @@ import { AdaptivePerformanceProvider } from "@/lib/device-performance";
 import { BuddyClient } from "@/components/buddy/buddy-client";
 import { GlobalClickSound } from "@/components/global-click-sound";
 import { profile } from "@/lib/profile";
-import { FOUNDER_JOB_TITLES, buildBusinessJsonLd, businesses } from "@/lib/businesses";
+import { PERSON_JOB_TITLE, buildBusinessJsonLd, businesses } from "@/lib/businesses";
 import { resolveSafeHostContext } from "@/lib/seo/allowed-hosts";
 import { fetchPublishedContent, fetchPublishedContentWithMeta } from "@/lib/content/public-content";
 import { toPublicSiteConfig } from "@/lib/content/public-config-sanitizer";
@@ -411,7 +411,7 @@ export default async function RootLayout({
         alternateName: [pub.nickname, brand, config.profileCard?.handle || "zekksparow"],
         url: siteUrl,
         image: [absolutePortraitUrl, absoluteOgImage],
-        jobTitle: FOUNDER_JOB_TITLES,
+        jobTitle: PERSON_JOB_TITLE,
         worksFor: businesses.map((b) => ({ "@id": b.schemaId })),
         description: bioIntro,
         gender: "Male",
@@ -428,7 +428,7 @@ export default async function RootLayout({
         ...(credentials.length > 0 ? { hasCredential: credentials } : {}),
         sameAs: sameAsUrls,
       },
-      ...buildBusinessJsonLd(`${siteUrl}/#person`),
+      ...buildBusinessJsonLd(),
       {
         "@type": "ProfilePage",
         "@id": `${siteUrl}/#profilepage`,

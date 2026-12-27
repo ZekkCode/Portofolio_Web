@@ -32,7 +32,7 @@ import {
 } from "@/lib/content/selectors";
 import { getOtherToolsCategoryLabel } from "@/lib/content/tech-stack-categories";
 import { ArrowRight, ArrowUpRight, Mail } from "lucide-react";
-import { FounderBusinesses } from "@/components/founder-businesses";
+import { BusinessCards } from "@/components/business-cards";
 import { businesses } from "@/lib/businesses";
 import { AboutPersonaCard } from "@/components/about-persona-card";
 import { SocialIcon, getSocialHoverClasses } from "@/components/social-icon";
@@ -212,7 +212,7 @@ function Hero() {
               {pubProfile.roles || t("hero.roles")}
             </p>
             <p className="w-full text-sm sm:text-base text-body">
-              Founder &amp; CEO{" "}
+              {locale === "en" ? "Managing" : "Mengelola"}{" "}
               {businesses.map((b, idx) => (
                 <span key={b.id}>
                   {idx > 0 && (locale === "en" ? " and " : " dan ")}
@@ -387,7 +387,7 @@ function About() {
           </Parallax>
         </div>
 
-        <FounderBusinesses locale={locale} />
+        <BusinessCards locale={locale} />
 
         {/* Full-width Horizontal Career Experience Timeline (hidden cleanly when empty) */}
         {publishedExperience.length > 0 && (

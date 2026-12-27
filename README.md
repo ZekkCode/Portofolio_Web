@@ -1,12 +1,12 @@
 # Zakaria Mujur Prasetyo · Portfolio
 
-**Founder & CEO of [Arahin Karier](https://karier.arahin.biz.id) and [Arah Karya Visual](https://karyavisual.arahin.biz.id) · UI/UX Designer & Frontend Developer**
+**UI/UX Designer & Frontend Developer** · Managing [Arahin Karier](https://karier.arahin.biz.id) and [Arah Karya Visual](https://karyavisual.arahin.biz.id)
 
 [Website](https://www.zakariamp.my.id) · [LinkedIn](https://www.linkedin.com/in/zakariamp) · [Blog ZekkTech](https://zekktech.biz.id) · [GitHub](https://github.com/ZekkCode)
 
 ## English Summary
 
-This is the personal portfolio website of Zakaria Mujur Prasetyo, Founder of Arahin Karier and Arah Karya Visual, UI/UX Designer, and Frontend Developer, live at [www.zakariamp.my.id](https://www.zakariamp.my.id). It showcases UI/UX, graphic design, and frontend development work for visitors, collaborators, and prospective clients. The site is built with Next.js, React, TypeScript, and Tailwind CSS.
+This is the personal portfolio website of Zakaria Mujur Prasetyo, UI/UX Designer and Frontend Developer, live at [www.zakariamp.my.id](https://www.zakariamp.my.id). It showcases UI/UX, graphic design, and frontend development work for visitors, collaborators, and prospective clients. The site is built with Next.js, React, TypeScript, and Tailwind CSS.
 
 Portfolio profesional interaktif untuk **Zakaria Mujur Prasetyo (ZekkTech)**.
 Dibangun dengan Next.js 16 (App Router, Turbopack) + React 19 + Tailwind CSS v4 + TypeScript.

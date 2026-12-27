@@ -1,5 +1,6 @@
 /**
- * Usaha yang didirikan Zakaria. Dipakai di hero, seksi Tentang, dan JSON-LD supaya
+ * Layanan yang dikelola Zakaria. Sesuai permintaannya, jabatan pendiri tidak ditulis di teks
+ * publik maupun JSON-LD. Dipakai di hero, seksi Tentang, dan JSON-LD supaya
  * nama, tautan, dan @id selalu sama dengan yang dipakai di situs masing-masing usaha.
  */
 export type Business = {
@@ -12,10 +13,9 @@ export type Business = {
   host: string;
   descId: string;
   descEn: string;
-  coFounder?: { name: string; url: string };
 };
 
-export const FOUNDER_JOB_TITLES = ["Founder & CEO", "UI/UX Designer & Frontend Developer"];
+export const PERSON_JOB_TITLE = "UI/UX Designer & Frontend Developer";
 
 export const businesses: Business[] = [
   {
@@ -37,21 +37,17 @@ export const businesses: Business[] = [
     shortName: "Arah Karya Visual (AKV)",
     url: "https://karyavisual.arahin.biz.id",
     host: "karyavisual.arahin.biz.id",
-    descId: "Studio desain grafis, bumper acara, editing video, branding, dan website. Didirikan bersama Lia Nur Khasanah.",
-    descEn: "Studio for graphic design, event bumpers, video editing, branding, and websites. Founded with Lia Nur Khasanah.",
-    coFounder: { name: "Lia Nur Khasanah", url: "https://lianurkhasanah.my.id" },
+    descId: "Studio desain grafis, bumper acara, editing video, branding, dan website. Dikelola bersama Lia Nur Khasanah.",
+    descEn: "Studio for graphic design, event bumpers, video editing, branding, and websites. Managed together with Lia Nur Khasanah.",
   },
 ];
 
-/** Node Organization untuk @graph, terhubung dua arah dengan node Person. */
-export function buildBusinessJsonLd(personId: string) {
+/** Node Organization untuk @graph. Node Person menunjuk ke sini lewat `worksFor`. */
+export function buildBusinessJsonLd() {
   return businesses.map((b) => ({
     "@type": b.schemaType,
     "@id": b.schemaId,
     name: b.name,
     url: b.url,
-    founder: b.coFounder
-      ? [{ "@id": personId }, { "@type": "Person", name: b.coFounder.name, url: b.coFounder.url }]
-      : { "@id": personId },
   }));
 }

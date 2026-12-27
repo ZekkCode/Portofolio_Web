@@ -735,6 +735,10 @@ export function getPublishedFooter(config?: Partial<SiteConfig>, locale: Locale 
  * walau pemilik tidak pernah mengubahnya, jadi dianggap kosong agar bawaan terbaru dipakai.
  */
 const LEGACY_DEFAULT_SEO_TEXT = new Set([
+  "Zakaria Mujur Prasetyo | Founder Arahin Karier & AKV",
+  "Zakaria Mujur Prasetyo | Founder of Arahin Karier & AKV",
+  "Zakaria Mujur Prasetyo (ZakariaMP), Founder & CEO Arahin Karier dan Arah Karya Visual. UI/UX designer dan frontend developer di Mojokerto, Jawa Timur.",
+  "Zakaria Mujur Prasetyo (ZakariaMP), Founder & CEO of Arahin Karier and Arah Karya Visual. UI/UX designer and frontend developer in Mojokerto, Indonesia.",
   "Zakaria Mujur Prasetyo | UI/UX & Frontend Web (ZakariaMP)",
   "Zakaria Mujur Prasetyo | UI/UX & Frontend Dev — ZakariaMP",
   "Portofolio Zakaria Mujur Prasetyo (ZakariaMP), UI/UX Designer & Frontend Developer di Mojokerto. Merancang antarmuka Figma dan aplikasi web Next.js & TypeScript.",

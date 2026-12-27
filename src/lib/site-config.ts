@@ -1205,10 +1205,10 @@ export const defaultSiteConfig: SiteConfig = {
   faq: defaultFaq,
   blog: defaultBlogConfig,
   seo: {
-    metaTitle: "Zakaria Mujur Prasetyo | Founder Arahin Karier & AKV",
-    metaTitleEn: "Zakaria Mujur Prasetyo | Founder of Arahin Karier & AKV",
-    metaDesc: "Zakaria Mujur Prasetyo (ZakariaMP), Founder & CEO Arahin Karier dan Arah Karya Visual. UI/UX designer dan frontend developer di Mojokerto, Jawa Timur.",
-    metaDescEn: "Zakaria Mujur Prasetyo (ZakariaMP), Founder & CEO of Arahin Karier and Arah Karya Visual. UI/UX designer and frontend developer in Mojokerto, Indonesia.",
+    metaTitle: "Zakaria Mujur Prasetyo | UI/UX Designer & Frontend Developer",
+    metaTitleEn: "Zakaria Mujur Prasetyo | UI/UX Designer & Frontend Developer",
+    metaDesc: "Portofolio Zakaria Mujur Prasetyo (ZakariaMP), UI/UX designer dan frontend developer di Mojokerto, Jawa Timur. Lihat karya desain, website, dan kontaknya.",
+    metaDescEn: "Portfolio of Zakaria Mujur Prasetyo (ZakariaMP), UI/UX designer and frontend developer in Mojokerto, Indonesia. See design work, websites, and contact details.",
     keywords: [
       "Zakaria Mujur Prasetyo",
       "ZakariaMP",

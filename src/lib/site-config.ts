@@ -1,3 +1,4 @@
+import { DEFAULT_SEO_KEYWORDS, refreshLegacyCopy } from "@/lib/content/legacy-copy";
 import { profile, resolveCanonicalSiteUrl } from "@/lib/profile";
 import {
   normalizeCertificateVerification,
@@ -652,15 +653,15 @@ export const defaultGeneralProfile: GeneralProfileConfig = {
   roles: "UI/UX Designer & Frontend Developer",
   rolesEn: "UI/UX Designer & Frontend Developer",
   heroDesc:
-    "Mahasiswa Teknik Informatika asal Mojokerto. Merancang antarmuka di Figma, membangun aplikasi web dengan Next.js & TypeScript, serta mengeksplorasi interaksi 3D fisik.",
+    "UI/UX designer dan frontend developer asal Mojokerto, aktif freelance sejak 2020. Merancang antarmuka yang mudah dipakai, lalu mewujudkannya menjadi website yang responsif.",
   heroDescEn:
-    "Informatics student from Mojokerto. Designing interfaces in Figma, developing responsive web applications with Next.js & TypeScript, and exploring physical 3D interactions.",
+    "UI/UX designer and frontend developer from Mojokerto, freelancing since 2020. I design easy-to-use interfaces and turn them into responsive websites.",
   bio: [
-    "Mahasiswa Teknik Informatika Universitas Trunojoyo Madura (angkatan 2024) yang mendalami UI/UX design dan rekayasa frontend web sejak 2020. Terbiasa merancang design system di Figma dan mengimplementasikannya ke Next.js serta TypeScript.",
+    "Aktif sebagai freelancer sejak 2020 di bidang UI/UX design dan frontend web. Terbiasa menyusun user flow, wireframe, prototipe, dan design system, lalu membangunnya menjadi website yang responsif. Saat ini mahasiswa Teknik Informatika Universitas Trunojoyo Madura (angkatan 2024).",
     "Memiliki latar belakang desain grafis, multimedia, serta perakitan dan pemeliharaan perangkat komputer. Berpengalaman merancang antarmuka web yang terstruktur, cepat, dan mudah digunakan untuk organisasi kampus dan klien.",
   ],
   bioEn: [
-    "Informatics Engineering student at Universitas Trunojoyo Madura (class of 2024) focusing on UI/UX design and frontend web engineering since 2020. Designs systems in Figma and builds responsive applications with Next.js and TypeScript.",
+    "Freelancing since 2020 in UI/UX design and frontend web development. I work through user flows, wireframes, prototypes, and design systems, then build them into responsive websites. Currently an Informatics Engineering student at Universitas Trunojoyo Madura (class of 2024).",
     "Background in graphic design, multimedia, and computer hardware maintenance. Builds structured, accessible web interfaces for campus organizations and freelance clients.",
   ],
   avatarUrl: DEFAULT_PORTRAIT_AVATAR_URL,
@@ -786,7 +787,7 @@ export const defaultCvDocs: CvDocConfig[] = [
     pageCount: 4,
     pages: ["/cv-page-1.png", "/cv-page-2.png", "/cv-page-3.png", "/cv-page-4.png"],
     skills: ["Design System & Token Architecture", "Wireframing & User Flows", "High-Fidelity Interactive Prototyping", "Usability Testing & Audit"],
-    tools: ["Figma", "Adobe XD", "Miro", "Notion", "Tailwind CSS"],
+    tools: ["Figma", "Adobe XD", "Miro", "Notion"],
     responsibilities: [
       "Melakukan pemetaan user flow, arsitektur informasi, dan antarmuka modular.",
       "Membangun pustaka komponen design system dengan auto-layout & design tokens.",
@@ -802,10 +803,10 @@ export const defaultCvDocs: CvDocConfig[] = [
     roleKey: "frontend",
     title: "Frontend Developer",
     titleEn: "Frontend Developer",
-    subtitle: "Next.js & TypeScript Systems",
-    subtitleEn: "Next.js & TypeScript Systems",
-    description: "Fokus aplikasi web Next.js App Router, TypeScript strict, Three.js, dan aksesibilitas.",
-    descriptionEn: "Focused on Next.js App Router, strict TypeScript, Three.js, and web performance.",
+    subtitle: "Responsive Web Interfaces",
+    subtitleEn: "Responsive Web Interfaces",
+    description: "Fokus antarmuka web yang responsif, cepat, interaktif, dan mudah diakses.",
+    descriptionEn: "Focused on responsive, fast, interactive, and accessible web interfaces.",
     color: "#0284c7",
     pdfUrl: "/cv-ats-zakariamp-2025.pdf",
     thumbnailUrl: "/cv-page-3.png",
@@ -815,8 +816,8 @@ export const defaultCvDocs: CvDocConfig[] = [
     downloadFilename: DEFAULT_COMBINED_CV_FILENAME,
     pageCount: 4,
     pages: ["/cv-page-1.png", "/cv-page-2.png", "/cv-page-3.png", "/cv-page-4.png"],
-    skills: ["Next.js App Router & SSR", "React & Strict TypeScript", "Tailwind CSS & GSAP Animation", "WebGL / Three.js Physics"],
-    tools: ["Next.js", "React", "TypeScript", "TailwindCSS", "Git", "Supabase", "Vercel"],
+    skills: ["Responsive Web Development", "Component-Based UI", "Web Animation & Interaction", "Interactive 3D on the Web"],
+    tools: ["Figma", "VS Code", "GitHub", "Chrome DevTools"],
     responsibilities: [
       "Membangun antarmuka web modern berkinerja tinggi dan ramah SEO.",
       "Mengintegrasikan REST API, caching SSR/CSR, dan manajemen state reaktif.",
@@ -1014,9 +1015,9 @@ export const defaultServices: ServiceItemConfig[] = [
     titleId: "Frontend Web Development",
     titleEn: "Frontend Web Engineering",
     descId:
-      "Pembangunan website dan aplikasi web yang cepat, responsif, dan mudah diakses menggunakan Next.js dan Tailwind CSS.",
+      "Pembangunan website dan aplikasi web yang cepat, responsif, dan mudah diakses, dari desain sampai siap dipakai.",
     descEn:
-      "Building fast, responsive, and accessible web applications with Next.js, TypeScript, and Tailwind CSS.",
+      "Building fast, responsive, and accessible websites and web applications, from design to launch.",
     iconName: "code",
     sortOrder: 2,
     visible: true,
@@ -1079,9 +1080,9 @@ export const defaultFaq: FaqItemConfig[] = [
     questionId: "Bagaimana kesiapan integrasi hasil desain ke tim developer?",
     questionEn: "How developer-ready are your Figma design handoffs?",
     answerId:
-      "Desain Figma diserahkan lengkap dengan auto-layout, komponen terstruktur, dan panduan token. Untuk implementasi frontend, kode ditulis menggunakan Next.js dan TypeScript yang modular dan siap dihubungkan ke backend.",
+      "Desain Figma diserahkan lengkap dengan auto-layout, komponen terstruktur, dan panduan token. Untuk implementasi frontend, kode disusun modular dan siap dihubungkan ke backend.",
     answerEn:
-      "Figma files are delivered with strict auto-layout, tokenized variables, responsive variants, and structured design tokens. Frontend implementations are modular Next.js and TypeScript components ready for API integration.",
+      "Figma files are delivered with strict auto-layout, tokenized variables, responsive variants, and structured design tokens. Frontend implementations are modular components ready for API integration.",
     sortOrder: 3,
     visible: true,
   },
@@ -1207,24 +1208,9 @@ export const defaultSiteConfig: SiteConfig = {
   seo: {
     metaTitle: "Zakaria Mujur Prasetyo | UI/UX Designer & Frontend Developer",
     metaTitleEn: "Zakaria Mujur Prasetyo | UI/UX Designer & Frontend Developer",
-    metaDesc: "Portofolio Zakaria Mujur Prasetyo (ZakariaMP), UI/UX designer dan frontend developer di Mojokerto, Jawa Timur. Lihat karya desain, website, dan kontaknya.",
-    metaDescEn: "Portfolio of Zakaria Mujur Prasetyo (ZakariaMP), UI/UX designer and frontend developer in Mojokerto, Indonesia. See design work, websites, and contact details.",
-    keywords: [
-      "Zakaria Mujur Prasetyo",
-      "ZakariaMP",
-      "Arahin Karier",
-      "Arah Karya Visual",
-      "ZekkTech",
-      "ZekkCode",
-      "UI/UX Designer",
-      "Frontend Developer",
-      "Next.js",
-      "TypeScript",
-      "Tailwind CSS",
-      "Figma",
-      "Mojokerto",
-      "Universitas Trunojoyo Madura",
-    ],
+    metaDesc: "Zakaria Mujur Prasetyo, UI/UX designer dan frontend developer di Mojokerto. Aktif freelance sejak 2020. Lihat karya desain, website, dan kontaknya.",
+    metaDescEn: "Zakaria Mujur Prasetyo, UI/UX designer and frontend developer in Mojokerto, Indonesia. Freelancing since 2020. See design work, websites, and contact details.",
+    keywords: DEFAULT_SEO_KEYWORDS,
     ogImage: "/opengraph-image",
     ogImageAlt: "Zakaria Mujur Prasetyo (ZakariaMP) - Portfolio UI/UX & Frontend",
     canonicalUrl: resolveCanonicalSiteUrl(),
@@ -1254,7 +1240,7 @@ export function slugifyProjectTitle(input: string, fallback = "proyek"): string 
 }
 
 export const normalizeConfig = (input: unknown): SiteConfig => {
-  const raw = (input ?? {}) as Partial<SiteConfig>;
+  const raw = refreshLegacyCopy((input ?? {}) as Partial<SiteConfig>);
   const rawHeaderLogo = typeof raw.headerLogoUrl === "string" ? raw.headerLogoUrl.trim() : "";
   const headerLogoUrl =
     !rawHeaderLogo || rawHeaderLogo === "/Profil-Zakaria Mujur Prasetyo.png"

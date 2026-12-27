@@ -43,13 +43,13 @@ export const profile = {
   site: resolveCanonicalSiteUrl(),
   since: "2020",
   bio: [
-    "Mahasiswa Teknik Informatika Universitas Trunojoyo Madura (angkatan 2024) yang mendalami UI/UX design dan rekayasa frontend web sejak 2020. Terbiasa merancang design system di Figma dan mengimplementasikannya ke Next.js serta TypeScript.",
+    "Aktif sebagai freelancer sejak 2020 di bidang UI/UX design dan frontend web. Terbiasa menyusun user flow, wireframe, prototipe, dan design system, lalu membangunnya menjadi website yang responsif. Saat ini mahasiswa Teknik Informatika Universitas Trunojoyo Madura (angkatan 2024).",
     "Memiliki latar belakang desain grafis, multimedia, serta perakitan dan pemeliharaan perangkat komputer. Berpengalaman merancang antarmuka web yang terstruktur, cepat, dan mudah digunakan untuk organisasi kampus dan klien.",
   ],
   stats: [
     { value: "40", label: "Proyek di GitHub" },
     { value: "53", label: "Sertifikat" },
-    { value: "2+", label: "Tahun Pengalaman" },
+    { value: "6+", label: "Tahun Freelance" },
     { value: "5", label: "Organisasi" },
   ],
   stack: [

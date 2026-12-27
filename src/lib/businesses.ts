@@ -17,6 +17,18 @@ export type Business = {
 
 export const PERSON_JOB_TITLE = "UI/UX Designer & Frontend Developer";
 
+/** Bidang keahlian untuk JSON-LD Person. */
+export const PERSON_KNOWS_ABOUT = [
+  "UI/UX Design",
+  "User Interface Design",
+  "User Experience Design",
+  "Design System",
+  "Wireframing & Prototyping",
+  "Frontend Development",
+  "Responsive Web Design",
+  "Web Accessibility",
+];
+
 export const businesses: Business[] = [
   {
     id: "arahin-karier",

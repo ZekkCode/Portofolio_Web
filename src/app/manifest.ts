@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Zakaria Mujur Prasetyo — ZekkTech Portfolio",
     short_name: "ZekkTech",
     description:
-      "Portofolio resmi Zakaria Mujur Prasetyo (ZekkTech), UI/UX Designer & Frontend Developer asal Mojokerto.",
+      "Zakaria Mujur Prasetyo, UI/UX designer dan frontend developer di Mojokerto. Aktif freelance sejak 2020.",
     start_url: "/",
     id: "/",
     display: "standalone",

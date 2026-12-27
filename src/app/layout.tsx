@@ -7,10 +7,11 @@ import { AdaptivePerformanceProvider } from "@/lib/device-performance";
 import { BuddyClient } from "@/components/buddy/buddy-client";
 import { GlobalClickSound } from "@/components/global-click-sound";
 import { profile } from "@/lib/profile";
-import { PERSON_JOB_TITLE, buildBusinessJsonLd, businesses } from "@/lib/businesses";
+import { PERSON_JOB_TITLE, PERSON_KNOWS_ABOUT, buildBusinessJsonLd, businesses } from "@/lib/businesses";
 import { resolveSafeHostContext } from "@/lib/seo/allowed-hosts";
 import { fetchPublishedContent, fetchPublishedContentWithMeta } from "@/lib/content/public-content";
 import { toPublicSiteConfig } from "@/lib/content/public-config-sanitizer";
+import { DEFAULT_SEO_KEYWORDS } from "@/lib/content/legacy-copy";
 import { fetchGitHubPublicReposCount } from "@/lib/github-stats";
 import { SiteStoreBootstrapProvider } from "@/lib/site-store";
 import { I18nLocaleProvider } from "@/components/i18n-locale-provider";
@@ -20,8 +21,6 @@ import {
   getPublishedFAQ,
   getPublishedProfile,
   getPublishedSeo,
-  getPublishedServices,
-  getPublishedTechStack,
   isSectionVisible,
 } from "@/lib/content/selectors";
 import "./globals.css";
@@ -176,30 +175,8 @@ export async function generateMetadata(): Promise<Metadata> {
     description: metaDesc,
     applicationName: `${brand} Portfolio`,
     authors: [{ name, url: siteUrl }],
-    generator: "Next.js",
     keywords:
-      config.seo?.keywords && config.seo.keywords.length > 0
-        ? config.seo.keywords
-        : [
-            name,
-            brand,
-            "Zekk",
-            "zekksparow",
-            "UI/UX Designer Indonesia",
-            "Frontend Developer Indonesia",
-            "Web Developer Mojokerto",
-            "Web Developer Jawa Timur",
-            "Desainer UI/UX Mojokerto",
-            "Next.js Developer Indonesia",
-            "React Developer",
-            "TypeScript Developer",
-            "Tailwind CSS",
-            "Portfolio Web Developer",
-            "Graphic Designer Freelance",
-            "Jasa Pembuatan Website",
-            "IT Support Specialist",
-            "HIMATIF UTM",
-          ],
+      config.seo?.keywords && config.seo.keywords.length > 0 ? config.seo.keywords : DEFAULT_SEO_KEYWORDS,
     referrer: "origin-when-cross-origin",
     creator: name,
     publisher: brand,
@@ -304,8 +281,6 @@ export default async function RootLayout({
   const pubFaq = isSectionVisible(config, "faq") ? getPublishedFAQ(config, locale) : [];
   const pubEducation = getPublishedEducation(config, locale);
   const pubCertificates = getPublishedCertificates(config, undefined, locale);
-  const pubServices = getPublishedServices(config, locale);
-  const pubStack = getPublishedTechStack(config, undefined, { locale });
 
   const name = pub.name;
   const brand = pub.brand;
@@ -360,12 +335,8 @@ export default async function RootLayout({
   );
 
   
-  const knowsAbout = Array.from(
-    new Set([
-      ...pubServices.map((s) => s.title).filter(Boolean),
-      ...pubStack.map((t) => t.name).filter(Boolean),
-    ])
-  ).slice(0, 16);
+  // Sengaja hanya bidang keahlian, tanpa nama bahasa pemrograman atau framework.
+  const knowsAbout = PERSON_KNOWS_ABOUT;
 
   const alumniOf = pubEducation
     .filter((edu) => edu.institution)

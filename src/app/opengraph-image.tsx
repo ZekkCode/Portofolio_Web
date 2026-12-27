@@ -121,7 +121,7 @@ export default async function Image() {
             }}
           >
             <span>{siteHost}</span>
-            <span>Aktif sejak {pub.since}</span>
+            <span>Aktif freelance sejak {pub.since}</span>
           </div>
         </div>
 

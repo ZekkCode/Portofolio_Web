@@ -23,6 +23,7 @@ import {
 import { resolveSafeHostContext } from "@/lib/seo/allowed-hosts";
 import { LanguageToggle, ThemeToggle } from "@/components/theme-language-toggle";
 import { ScrollToTop } from "@/components/scroll-to-top";
+import { withoutTechNames } from "@/lib/content/legacy-copy";
 import type { Project, TechStackItem } from "@/lib/site-config";
 
 const STATUS_LABELS: Record<string, { id: string; en: string }> = {
@@ -172,7 +173,8 @@ export default async function ProjectDetailPage({
   const extraTags = (project.tags || []).filter(
     (tag) => tag && !linkedTechNames.has(tag.toLowerCase())
   );
-  const allKeywords = [...linkedTech.map((t) => t.name), ...extraTags];
+  // Nama teknologi tetap tampil di halaman, tetapi tidak dipakai sebagai kata kunci SEO.
+  const allKeywords = withoutTechNames(extraTags);
 
   const collaboratorsText = (project.collaborators || []).filter(Boolean).join(", ");
   const cover = project.image ? toAbsoluteAssetUrl(siteUrl, project.image) : undefined;

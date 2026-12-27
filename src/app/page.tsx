@@ -317,10 +317,17 @@ function About() {
     return Array.from(new Set(shortNames)).join(" · ");
   }, [publishedExperience]);
 
+  // Aktif freelance sejak 2020 (generalProfile.since). Mode manual di admin tetap memakai angka manual.
+  const sinceYear = Number(pubProfile.since);
+  const freelanceYears =
+    resolvedStats.isAuto && sinceYear > 2000
+      ? `${Math.max(1, new Date().getFullYear() - sinceYear)}+`
+      : resolvedStats.experienceYears;
+
   const statItems = [
     { value: String(resolvedStats.projectsCount), key: "projects" },
     { value: String(resolvedStats.certificatesCount), key: "certificates" },
-    { value: resolvedStats.experienceYears, key: "years" },
+    { value: freelanceYears, key: "years" },
     { value: String(resolvedStats.organizationsCount), key: "organizations" },
   ];
 

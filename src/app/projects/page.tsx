@@ -4,14 +4,14 @@ import { ProjectsClient } from "./projects-client";
 export const metadata: Metadata = {
   title: "Proyek & Portofolio | Zakaria Mujur Prasetyo",
   description:
-    "Katalog portofolio proyek perangkat lunak, antarmuka web modern, dan sistem rekayasa interaktif Zakaria Mujur Prasetyo.",
+    "Kumpulan proyek UI/UX dan frontend Zakaria Mujur Prasetyo, freelancer sejak 2020: desain antarmuka, website, dan aplikasi web.",
   alternates: {
     canonical: "/projects",
   },
   openGraph: {
     title: "Proyek & Portofolio | Zakaria Mujur Prasetyo",
     description:
-      "Katalog portofolio proyek perangkat lunak, antarmuka web modern, dan sistem rekayasa interaktif Zakaria Mujur Prasetyo.",
+      "Kumpulan proyek UI/UX dan frontend Zakaria Mujur Prasetyo, freelancer sejak 2020: desain antarmuka, website, dan aplikasi web.",
     url: "/projects",
     type: "website",
     siteName: "Zakaria Mujur Prasetyo Portfolio",
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Proyek & Portofolio | Zakaria Mujur Prasetyo",
     description:
-      "Katalog portofolio proyek perangkat lunak, antarmuka web modern, dan sistem rekayasa interaktif Zakaria Mujur Prasetyo.",
+      "Kumpulan proyek UI/UX dan frontend Zakaria Mujur Prasetyo, freelancer sejak 2020: desain antarmuka, website, dan aplikasi web.",
   },
 };
 
